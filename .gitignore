@@ -1,0 +1,24 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+.vs/
+TestResults/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Local tooling and secrets
+.dotnet-cli/
+.env
+.env.*
+!.env.example
+*.user
+*.suo
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
