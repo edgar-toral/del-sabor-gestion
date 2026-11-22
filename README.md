@@ -58,6 +58,10 @@ npm start
 
 La API expone `GET /health` como verificación de infraestructura. No contiene módulos de negocio todavía.
 
+## Base de datos
+
+El proyecto parte de una base SQL Server existente y utiliza Entity Framework Core con enfoque database-first. La guía para configurar secretos locales y regenerar el contexto está en [docs/DATABASE_CONTEXT.md](docs/DATABASE_CONTEXT.md).
+
 ## Próximo paso
 
 Diseñar formalmente el MVP 1, comenzando por el módulo que maximice dependencia y valor de negocio, conforme a `PROJECT_CONTEXT.md`.
