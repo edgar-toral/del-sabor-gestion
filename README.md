@@ -62,6 +62,8 @@ La API expone `GET /health` como verificación de infraestructura. No contiene m
 
 El proyecto parte de una base SQL Server existente y utiliza Entity Framework Core con enfoque database-first. La guía para configurar secretos locales y regenerar el contexto está en [docs/DATABASE_CONTEXT.md](docs/DATABASE_CONTEXT.md).
 
+La primera iteración funcional de MVP 1 está documentada en [docs/MVP1_CATALOGS.md](docs/MVP1_CATALOGS.md).
+
 ## Próximo paso
 
 Diseñar formalmente el MVP 1, comenzando por el módulo que maximice dependencia y valor de negocio, conforme a `PROJECT_CONTEXT.md`.

@@ -1,0 +1,9 @@
+.shell { min-height: 100dvh; display: grid; grid-template-columns: 248px 1fr; background: #fffaf8; color: #3c3035; }
+aside { padding: 1.5rem 1rem; background: #fff3f2; border-right: 1px solid #efdfe2; }
+.brand { display: flex; gap: .65rem; align-items: center; margin: 0 .55rem 2rem; font-size: 1.12rem; font-weight: 800; color: #6e3e58; text-decoration: none; }
+.brand span { display:grid; place-items:center; width: 34px; height:34px; border-radius: 12px; background:#e8a7b6; color:white; font-size:.8rem; }
+.section-label { margin: 1.6rem .6rem .45rem; color: #9c7781; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+aside a:not(.brand) { display:block; padding:.65rem .7rem; border-radius:10px; color:#634e55; text-decoration:none; font-size:.92rem; margin:.16rem 0; }
+aside a.active, aside a:not(.brand):hover { background:#f3d6dc; color:#713a51; font-weight:650; }
+main { min-width:0; }
+@media (max-width: 760px) { .shell { grid-template-columns: 1fr; } aside { border-right:0; border-bottom:1px solid #efdfe2; padding:.8rem; display:flex; gap:.25rem; flex-wrap:wrap; align-items:center; } .brand { margin:0 1rem 0 0; } .section-label { display:none; } aside a:not(.brand) { font-size:.8rem; } }
