@@ -1,0 +1,17 @@
+{
+  "name": "del-sabor-gestion",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors blue,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "dotnet run --project src/DelSabor.Api --launch-profile http",
+    "dev:web": "npm --prefix frontend/del-sabor-web run start",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "dotnet build DelSabor.sln --no-restore",
+    "build:web": "npm --prefix frontend/del-sabor-web run build",
+    "test": "dotnet test DelSabor.sln --no-restore"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

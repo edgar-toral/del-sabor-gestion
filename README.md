@@ -29,8 +29,27 @@ frontend/
 
 ```powershell
 dotnet restore DelSabor.sln
-dotnet build DelSabor.sln
-dotnet run --project src/DelSabor.Api
+npm install
+npm --prefix frontend/del-sabor-web install
+npm run dev
+```
+
+En PowerShell con la ejecución de scripts restringida, usar `npm.cmd` en lugar de `npm`:
+
+```powershell
+npm.cmd run dev
+```
+
+El comando único inicia:
+
+- API: `http://localhost:5150` (perfil HTTP).
+- Angular: puerto que asigne `ng serve` —normalmente `http://localhost:4200`.
+- Proxy de desarrollo: solicitudes del frontend a `/api/*` se redirigen a la API, sin configuración CORS adicional.
+
+Para iniciar por separado:
+
+```powershell
+dotnet run --project src/DelSabor.Api --launch-profile http
 
 Set-Location frontend/del-sabor-web
 npm install
