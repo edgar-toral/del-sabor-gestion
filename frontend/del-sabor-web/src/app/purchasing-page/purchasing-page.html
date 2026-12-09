@@ -1,0 +1,66 @@
+<section class="page">
+  <header>
+    <div><p class="eyebrow">ERP · Compras e inventario</p><h1>{{ meta.title }}</h1><p>{{ meta.description }}</p></div>
+    <button class="primary" (click)="open()">+ Nuevo {{ meta.singular }}</button>
+  </header>
+
+  <div class="toolbar">
+    <input [(ngModel)]="search" (keyup.enter)="applyFilters()" (input)="applyFilters()" placeholder="Buscar…">
+    <select *ngIf="meta.activeFilter" [(ngModel)]="active" (change)="applyFilters()"><option [ngValue]="true">Activos</option><option [ngValue]="false">Inactivos</option></select>
+    <button class="secondary" (click)="applyFilters()">Buscar</button>
+  </div>
+  <p *ngIf="error" class="error">{{ error }}</p>
+  <p *ngIf="meta.notice" class="notice">{{ meta.notice }}</p>
+
+  <div class="card">
+    <p *ngIf="loading" class="empty">Cargando…</p>
+    <table *ngIf="!loading && rows.length">
+      <thead>
+        <tr *ngIf="page === 'purchases'"><th>ID</th><th>Proveedor</th><th>Canal</th><th>Fecha</th><th>Tipo</th><th>Subtotal</th><th>Descuento</th><th>Envío</th><th>Total</th><th>Estado</th></tr>
+        <tr *ngIf="page === 'inventory'"><th>ID insumo</th><th>Insumo</th><th>Categoría</th><th>Unidad</th><th>Disponible</th><th>Reservado</th><th>Real disponible</th><th>Stock mínimo</th><th>Estado</th></tr>
+        <tr *ngIf="page === 'paymentMethods'"><th>ID</th><th>Nombre</th><th>Tipo</th><th>Propietario</th><th>Institución</th><th>Últimos 4</th><th>Estado</th><th></th></tr>
+        <tr *ngIf="page === 'partnerAccounts'"><th>ID</th><th>Socio</th><th>Cuenta</th><th>Saldo</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="page === 'purchases'"><tr *ngFor="let row of rows"><td>{{ displayId(row.compraId) }}</td><td>{{ row.proveedor }}</td><td>{{ row.canal || '—' }}</td><td>{{ row.fechaCompra | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ row.tipoCompra }}</td><td>{{ money(row.subtotal) }}</td><td>{{ money(row.descuento) }}</td><td>{{ money(row.envio) }}</td><td>{{ money(row.total) }}</td><td>{{ row.estado }}</td></tr></ng-container>
+        <ng-container *ngIf="page === 'inventory'"><tr *ngFor="let row of rows"><td>{{ displayId(row.insumoId) }}</td><td>{{ row.insumo }}</td><td>{{ row.categoria }}</td><td>{{ row.unidad }}</td><td>{{ row.disponible }}</td><td>{{ row.reservado }}</td><td>{{ row.realDisponible }}</td><td>{{ row.stockMinimo ?? '—' }}</td><td><span class="badge" [class.inactive]="row.bajoMinimo">{{ row.bajoMinimo ? 'Bajo mínimo' : 'Disponible' }}</span></td></tr></ng-container>
+        <ng-container *ngIf="page === 'paymentMethods'"><tr *ngFor="let row of rows"><td>{{ displayId(row.medioPagoId) }}</td><td>{{ row.nombre }}</td><td>{{ row.tipo }}</td><td>{{ row.esDelNegocio ? 'Negocio' : (row.propietario || '—') }}</td><td>{{ row.institucion || '—' }}</td><td>{{ row.ultimos4 || '—' }}</td><td><span class="badge" [class.inactive]="!isActive(row)">{{ isActive(row) ? 'Activo' : 'Inactivo' }}</span></td><td class="actions"><button (click)="open(row)">Editar</button><button (click)="toggle(row)">{{ isActive(row) ? 'Desactivar' : 'Activar' }}</button></td></tr></ng-container>
+        <ng-container *ngIf="page === 'partnerAccounts'"><tr *ngFor="let row of rows"><td>{{ displayId(row.cuentaSocioId) }}</td><td>{{ userName(row.usuarioId) }}</td><td>{{ row.nombre }}</td><td>{{ money(row.saldo) }}</td><td><span class="badge" [class.inactive]="!isActive(row)">{{ isActive(row) ? 'Activa' : 'Inactiva' }}</span></td></tr></ng-container>
+      </tbody>
+    </table>
+    <p *ngIf="!loading && !error && !rows.length" class="empty">{{ meta.empty }}</p>
+  </div>
+
+  <div *ngIf="showForm" class="backdrop">
+    <form class="modal" (ngSubmit)="save()">
+      <div class="modal-head"><h2>{{ editing ? 'Editar' : 'Nuevo' }} {{ meta.singular }}</h2><button type="button" (click)="close()">×</button></div>
+      <p *ngIf="formError" class="error modal-error">{{ formError }}</p>
+      <div class="fields">
+        <ng-container *ngIf="page === 'paymentMethods'">
+          <label>Nombre<input [(ngModel)]="form.nombre" name="nombre" required></label><label>Tipo<select [(ngModel)]="form.tipo" name="tipo"><option>Efectivo</option><option>TarjetaCredito</option><option>TarjetaDebito</option><option>Transferencia</option><option>CuentaBancaria</option><option>Plataforma</option><option>Otro</option></select></label>
+          <label class="check"><input type="checkbox" [(ngModel)]="form.esDelNegocio" name="negocio"> Es del negocio</label><label *ngIf="!form.esDelNegocio">Propietario<select [(ngModel)]="form.usuarioPropietarioId" name="propietario" required><option value="">Selecciona</option><option *ngFor="let user of users" [value]="user.usuarioId">{{ user.nombre }}</option></select></label>
+          <label>Institución<input [(ngModel)]="form.institucion" name="institucion"></label><label>Últimos 4<input maxlength="4" [(ngModel)]="form.ultimos4" name="ultimos4"></label><label>Descripción<textarea [(ngModel)]="form.descripcion" name="descripcion"></textarea></label>
+        </ng-container>
+        <ng-container *ngIf="page === 'partnerAccounts'"><label>Socio<select [(ngModel)]="form.usuarioId" name="usuario" required><option value="">Selecciona</option><option *ngFor="let user of users" [value]="user.usuarioId">{{ user.nombre }}</option></select></label><label>Nombre de la cuenta<input [(ngModel)]="form.nombre" name="nombre" required></label></ng-container>
+        <ng-container *ngIf="page === 'purchases'">
+          <label>Proveedor<div class="with-add"><select [(ngModel)]="form.proveedorId" name="proveedor" required><option value="">Selecciona</option><option *ngFor="let provider of providers" [value]="provider.proveedorId">{{ provider.nombre }}</option></select><button type="button" (click)="relatedOpen('provider')">+ Agregar</button></div></label>
+          <label>Canal de compra<select [(ngModel)]="form.canalCompraId" name="canalCompra"><option value="">Sin canal</option><option *ngFor="let channel of channels" [value]="channel.canalCompraId">{{ channel.nombre }}</option></select></label><label>Tipo<select [(ngModel)]="form.tipoCompra" name="tipo"><option>Inventario</option><option>Activo</option><option>Gasto</option><option>Servicio</option><option>Otro</option></select></label><label>Fecha<input type="datetime-local" [(ngModel)]="form.fechaCompra" name="fecha"></label>
+          <label *ngIf="form.tipoCompra === 'Inventario'">Insumo<div class="with-add"><select [(ngModel)]="form.insumoId" name="insumo" required><option value="">Selecciona</option><option *ngFor="let supply of supplies" [value]="supply.insumoId">{{ supply.nombre }}</option></select><button type="button" (click)="relatedOpen('supply')">+ Agregar</button></div></label><label>Cantidad<input type="number" min=".0001" [(ngModel)]="form.cantidad" name="cantidad" required></label><label>Precio unitario<input type="number" min="0" [(ngModel)]="form.precioUnitario" name="precio" required></label><label>Envío<input type="number" min="0" [(ngModel)]="form.envio" name="envio"></label><label>Descuento general<input type="number" min="0" [(ngModel)]="form.descuento" name="descuento"></label>
+          <div class="purchase-total" aria-live="polite"><span>Subtotal <strong>{{ money(purchaseSubtotal()) }}</strong></span><span>Descuento <strong>− {{ money(+form.descuento || 0) }}</strong></span><span>Envío <strong>+ {{ money(+form.envio || 0) }}</strong></span><span class="grand-total">Total <strong>{{ money(purchaseTotal()) }}</strong></span></div>
+        </ng-container>
+        <ng-container *ngIf="page === 'inventory'"><label>Lote<select [(ngModel)]="form.loteInventarioId" name="lote" required><option value="">Selecciona</option><option *ngFor="let lot of lots" [value]="lot.loteInventarioId">{{ lot.insumo }} · {{ lot.codigoLote || ('Lote ' + lot.loteInventarioId) }} · Disponible: {{ lot.cantidadDisponible }}</option></select></label><label>Movimiento<select [(ngModel)]="form.tipoMovimiento" name="tipo"><option>Merma</option><option>Caducidad</option><option>AjustePositivo</option><option>AjusteNegativo</option><option>Devolucion</option></select></label><label>Cantidad<input type="number" min=".0001" [(ngModel)]="form.cantidad" name="cantidad" required></label><label>Observaciones<textarea [(ngModel)]="form.observaciones" name="observaciones"></textarea></label></ng-container>
+      </div>
+      <footer><button type="button" class="secondary" (click)="close()">Cancelar</button><button class="primary" [disabled]="saving">{{ saving ? 'Guardando…' : 'Guardar' }}</button></footer>
+    </form>
+  </div>
+
+  <div *ngIf="showRelated" class="backdrop">
+    <form class="modal related-modal" (ngSubmit)="relatedSave()">
+      <div class="modal-head"><h2>Agregar {{ relatedType === 'provider' ? 'proveedor' : 'insumo' }}</h2><button type="button" (click)="showRelated = false">×</button></div>
+      <p *ngIf="relatedError" class="error modal-error">{{ relatedError }}</p>
+      <div class="fields" *ngIf="relatedType === 'provider'"><label>Nombre<input [(ngModel)]="related.nombre" name="rnombre" required></label><label>Contacto<input [(ngModel)]="related.nombreContacto" name="rcontacto"></label><label>Teléfono<input [(ngModel)]="related.telefono" name="rtelefono"></label><label>Email<input [(ngModel)]="related.email" name="remail"></label></div>
+      <div class="fields" *ngIf="relatedType === 'supply'"><label>Nombre<input [(ngModel)]="related.nombre" name="inombre" required></label><label>Categoría<select [(ngModel)]="related.categoriaInsumoId" name="icat" required><option value="">Selecciona</option><option *ngFor="let category of categories" [value]="category.categoriaInsumoId">{{ category.nombre }}</option></select></label><label>Unidad base<select [(ngModel)]="related.unidadBaseId" name="iunidad" required><option value="">Selecciona</option><option *ngFor="let unit of units" [value]="unit.unidadMedidaId">{{ unit.nombre }}</option></select></label><label>Stock mínimo<input type="number" [(ngModel)]="related.stockMinimo" name="istock"></label><label class="check"><input type="checkbox" [(ngModel)]="related.controlaCaducidad" name="icad"> Controla caducidad</label></div>
+      <footer><button type="button" class="secondary" (click)="showRelated = false">Cancelar</button><button class="primary" [disabled]="relatedSaving">{{ relatedSaving ? 'Guardando…' : 'Guardar' }}</button></footer>
+    </form>
+  </div>
+</section>

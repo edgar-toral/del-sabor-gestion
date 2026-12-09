@@ -11,11 +11,11 @@ public partial class Cliente
 
     public string TipoCliente { get; set; } = null!;
 
-    public string? RFC { get; set; }
-
     public string? Telefono { get; set; }
 
     public string? Email { get; set; }
+
+    public string? RFC { get; set; }
 
     public string? Direccion { get; set; }
 
@@ -25,15 +25,15 @@ public partial class Cliente
 
     public DateTime FechaCreacion { get; set; }
 
+    public DateTime? FechaModificacion { get; set; }
+
     public virtual ICollection<Cotizacion> Cotizacion { get; set; } = new List<Cotizacion>();
 
-    public virtual ICollection<Degustacion> Degustacion { get; set; } = new List<Degustacion>();
+    public virtual ICollection<PagoCliente> PagoCliente { get; set; } = new List<PagoCliente>();
 
     public virtual ICollection<Pedido> Pedido { get; set; } = new List<Pedido>();
 
     public virtual ICollection<PrecioProducto> PrecioProducto { get; set; } = new List<PrecioProducto>();
 
-    public virtual ICollection<SeguimientoCliente> SeguimientoCliente { get; set; } = new List<SeguimientoCliente>();
-
-    public virtual ICollection<VentaPOS> VentaPOS { get; set; } = new List<VentaPOS>();
+    public virtual ICollection<Venta> Venta { get; set; } = new List<Venta>();
 }

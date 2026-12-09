@@ -13,5 +13,11 @@ public partial class CategoriaProducto
 
     public bool Activa { get; set; }
 
+    public DateTime FechaCreacion { get; set; }
+
+    public DateTime? FechaModificacion { get; set; }
+
     public virtual ICollection<Producto> Producto { get; set; } = new List<Producto>();
+
+    public virtual ICollection<PromocionCategoriaProducto> PromocionCategoriaProducto { get; set; } = new List<PromocionCategoriaProducto>();
 }

@@ -1,12 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
-export type CatalogKind = 'units' | 'categories' | 'suppliers' | 'supplies' | 'supplierSupplies';
+export type CatalogKind = 'units' | 'categories' | 'productCategories' | 'suppliers' | 'supplies' | 'supplierSupplies' | 'purchaseChannels';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogApiService {
   private readonly paths: Record<CatalogKind, string> = {
-    units: '/api/catalogos/unidades-medida', categories: '/api/catalogos/categorias-insumo', suppliers: '/api/erp/proveedores', supplies: '/api/erp/insumos', supplierSupplies: '/api/erp/proveedor-insumos'
+    units: '/api/catalogos/unidades-medida', categories: '/api/catalogos/categorias-insumo', productCategories: '/api/catalogos/categorias-producto', suppliers: '/api/erp/proveedores', supplies: '/api/erp/insumos', supplierSupplies: '/api/erp/proveedor-insumos', purchaseChannels: '/api/erp/canales-compra'
   };
   constructor(private http: HttpClient) {}
   list(kind: CatalogKind, query: Record<string, string | number | boolean | null | undefined> = {}) {

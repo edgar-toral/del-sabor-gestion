@@ -25,11 +25,9 @@ public partial class MedioPago
 
     public DateTime FechaCreacion { get; set; }
 
-    public virtual ICollection<CompraPago> CompraPago { get; set; } = new List<CompraPago>();
+    public DateTime? FechaModificacion { get; set; }
 
-    public virtual ICollection<GastoNegocio> GastoNegocio { get; set; } = new List<GastoNegocio>();
+    public virtual ICollection<PagoCliente> PagoCliente { get; set; } = new List<PagoCliente>();
 
     public virtual Usuario? UsuarioPropietario { get; set; }
-
-    public virtual ICollection<VentaPOSPago> VentaPOSPago { get; set; } = new List<VentaPOSPago>();
 }

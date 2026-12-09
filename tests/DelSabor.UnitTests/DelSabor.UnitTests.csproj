@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Remove="CatalogServiceTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -26,7 +26,8 @@ public sealed class ProveedorRequest
     [StringLength(20)] public string? RFC { get; init; }
     [StringLength(150)] public string? NombreContacto { get; init; }
     [StringLength(50)] public string? Telefono { get; init; }
-    [EmailAddress, StringLength(200)] public string? Email { get; init; }
+    private string? email;
+    [EmailAddress, StringLength(200)] public string? Email { get => email; init => email = string.IsNullOrWhiteSpace(value) ? null : value.Trim(); }
     [StringLength(500)] public string? Direccion { get; init; }
     [StringLength(1000)] public string? Notas { get; init; }
 }

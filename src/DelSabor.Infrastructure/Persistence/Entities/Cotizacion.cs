@@ -7,11 +7,17 @@ public partial class Cotizacion
 {
     public long CotizacionId { get; set; }
 
-    public long ClienteId { get; set; }
+    public string? Folio { get; set; }
 
-    public DateTime Fecha { get; set; }
+    public long? ClienteId { get; set; }
 
-    public DateOnly? VigenciaHasta { get; set; }
+    public long? CanalVentaId { get; set; }
+
+    public long? UsuarioId { get; set; }
+
+    public DateTime FechaCotizacion { get; set; }
+
+    public DateTime? VigenciaHasta { get; set; }
 
     public DateTime? FechaEvento { get; set; }
 
@@ -21,21 +27,29 @@ public partial class Cotizacion
 
     public decimal Subtotal { get; set; }
 
-    public decimal Descuento { get; set; }
+    public decimal DescuentoManual { get; set; }
+
+    public decimal DescuentoPromocion { get; set; }
+
+    public decimal OtrosCargos { get; set; }
 
     public decimal Total { get; set; }
 
     public string? Observaciones { get; set; }
 
-    public long? UsuarioId { get; set; }
+    public DateTime FechaCreacion { get; set; }
 
-    public virtual Cliente Cliente { get; set; } = null!;
+    public DateTime? FechaModificacion { get; set; }
+
+    public virtual CanalVenta? CanalVenta { get; set; }
+
+    public virtual Cliente? Cliente { get; set; }
 
     public virtual ICollection<CotizacionDetalle> CotizacionDetalle { get; set; } = new List<CotizacionDetalle>();
 
     public virtual ICollection<Pedido> Pedido { get; set; } = new List<Pedido>();
 
-    public virtual ICollection<SeguimientoCliente> SeguimientoCliente { get; set; } = new List<SeguimientoCliente>();
-
     public virtual Usuario? Usuario { get; set; }
+
+    public virtual ICollection<Venta> Venta { get; set; } = new List<Venta>();
 }
