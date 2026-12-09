@@ -1,7 +1,20 @@
 <div class="shell">
-  <aside><a class="brand" href="/"><span>DS</span> Del Sabor</a></aside>
+  <aside>
+    <a class="brand" routerLink="/ventas"><span>DS</span> Del Sabor</a>
+    <nav aria-label="Ventas">
+      <p class="section-label">Ventas</p>
+      <a routerLink="/ventas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio de ventas</a>
+      <p class="menu-hint">Próximamente</p>
+      <button type="button" disabled>Cotizaciones</button>
+      <button type="button" disabled>Pedidos</button>
+      <button type="button" disabled>Nueva venta</button>
+      <button type="button" disabled>Ventas</button>
+      <button type="button" disabled>Precios</button>
+      <button type="button" disabled>Promociones</button>
+      <button type="button" disabled>Canales</button>
+    </nav>
+  </aside>
   <main>
-    <h1>Del Sabor Pastelería</h1>
-    <p>Los módulos anteriores están temporalmente deshabilitados mientras se adaptan a la nueva base de datos.</p>
+    <router-outlet />
   </main>
 </div>

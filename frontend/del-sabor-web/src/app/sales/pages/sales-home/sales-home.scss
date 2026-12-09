@@ -1,0 +1,9 @@
+.sales-home { max-width: 1120px; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3.5rem); }
+.eyebrow { color: #9c7781; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+h1 { margin: .4rem 0; color: #6e3e58; font-size: clamp(2rem, 4vw, 2.7rem); }
+.intro { max-width: 38rem; color: #705c63; line-height: 1.6; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; margin-top: 2rem; }
+article { display: flex; flex-direction: column; min-height: 145px; padding: 1.35rem; border: 1px solid #efdfe2; border-radius: 16px; background: #fff; box-shadow: 0 6px 20px #6e3e580a; }
+h2 { margin: 0; color: #6e3e58; font-size: 1.1rem; }
+article p { flex: 1; color: #705c63; line-height: 1.5; }
+article span { align-self: flex-start; padding: .3rem .6rem; border-radius: 99px; background: #fff3f2; color: #795661; font-size: .75rem; font-weight: 600; }
