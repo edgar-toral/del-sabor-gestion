@@ -12,7 +12,7 @@ Las funcionalidades de ventas se organizan por área, siguiendo el patrón de `F
 
 Cada área dispone de `Dtos` para solicitudes, respuestas y otros contratos de datos, y de `Services` para su lógica. Las interfaces se agregarán solo cuando exista una necesidad concreta.
 
-Las funcionalidades comparten `DelSaborDbContext` y las entidades generadas en `DelSabor.Infrastructure/Persistence`. La base de datos sigue siendo la fuente del esquema; no se crea un contexto independiente para este módulo. Las carpetas son puntos de partida: todavía no exponen endpoints ni implementan reglas de negocio.
+Las funcionalidades comparten `DelSaborDbContext` y las entidades generadas en `DelSabor.Infrastructure/Persistence`. La base de datos sigue siendo la fuente del esquema; no se crea un contexto independiente para este módulo. Canales está implementado; las demás carpetas son puntos de partida.
 
 ## Convención de rutas
 
@@ -28,7 +28,11 @@ Los controladores existentes usan `api`, un área funcional y nombres de recurso
 | Ventas | `/api/ventas/ventas` |
 | Pagos de clientes | `/api/ventas/pagos` |
 
-El primer segmento `ventas` identifica el módulo; el segundo identifica el recurso. Los recursos individuales agregarán `/{id}` y, cuando sea pertinente, sus recursos subordinados a continuación. Estas rutas son una convención prevista, no endpoints implementados. Los controladores anteriores están excluidos de la compilación hasta que se adapten al esquema actual.
+El primer segmento `ventas` identifica el módulo; el segundo identifica el recurso. Los recursos individuales agregarán `/{id}` y, cuando sea pertinente, sus recursos subordinados a continuación. Salvo canales, estas rutas son una convención prevista. Los controladores anteriores están excluidos de la compilación hasta que se adapten al esquema actual.
+
+Canales ofrece `GET` y `POST` en `/api/ventas/canales`, `GET` y `PUT` en `/{id}`, y `PATCH /{id}/estado` con `{ "activo": true }` o `{ "activo": false }`. El nombre es obligatorio y único; la comisión opcional admite de 0 a 100 con cuatro decimales. La desactivación conserva el registro y sus relaciones.
+
+La lista administrativa incluye activos e inactivos por defecto y admite `search` (nombre) y `active=true|false`, combinables; `activo` se acepta como alias de compatibilidad y `active` prevalece si se envían ambos. Los futuros formularios comerciales deben consultar `GET /api/ventas/canales?active=true` y rechazar canales inactivos también en el servidor. La comisión es solo una referencia y no calcula rentabilidad ni liquidaciones. La aplicación compara nombres sin distinguir mayúsculas; para garantizar unicidad ante escrituras concurrentes, el índice único de la base también debe usar una intercalación que no distinga mayúsculas.
 
 ## Validación y errores
 

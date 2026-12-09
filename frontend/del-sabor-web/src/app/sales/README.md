@@ -7,9 +7,9 @@ Estructura inicial del módulo para Angular 21. Las futuras páginas y component
 - `services/`: servicios de acceso a la API y lógica compartida del módulo.
 - `models/`: contratos y modelos compartidos del módulo.
 
-La ruta `/ventas` muestra una página inicial sin datos reales; las demás áreas aún no tienen rutas ni llamadas a la API. Los contratos particulares de un área pueden permanecer junto a su página cuando no sean compartidos.
+La ruta `/ventas` muestra una página inicial y `/ventas/canales` permite administrar canales. Las demás áreas aún no tienen rutas ni llamadas a la API. Los contratos particulares de un área pueden permanecer junto a su página cuando no sean compartidos.
 
-`SalesChannel` recoge los datos básicos del canal usando los nombres de la entidad actual. Es un modelo inicial, no un contrato de API definitivo; se ajustará cuando se implemente el endpoint.
+`SalesChannel` representa la respuesta de la API de canales.
 
 ## Consumo de API
 
@@ -18,7 +18,7 @@ La ruta `/ventas` muestra una página inicial sin datos reales; las demás área
 - Tipar solicitudes y respuestas según los contratos reales del endpoint, evitando `any`; devolver los observables de `HttpClient` para que la pantalla gestione carga y errores.
 - Añadir métodos y modelos solo al implementar operaciones concretas. No asumir que las rutas previstas ya están disponibles ni ocultar errores con respuestas simuladas.
 
-Actualmente no se necesita ningún servicio de Ventas: la página inicial no consume datos y la API del módulo aún no expone endpoints. Las rutas previstas están documentadas en `src/DelSabor.Api/Features/Sales/README.md`.
+`SalesChannelService` consume los endpoints de canales. Las rutas del módulo están documentadas en `src/DelSabor.Api/Features/Sales/README.md`.
 
 ## Estados y errores
 
