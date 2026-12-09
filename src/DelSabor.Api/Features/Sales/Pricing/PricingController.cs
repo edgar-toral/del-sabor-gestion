@@ -5,10 +5,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace DelSabor.Api.Features.Sales.Pricing;
 
 [ApiController, Route("api/ventas/precios")]
-public sealed class PricingController(PricingService service) : ControllerBase
+public sealed class PricingController(PricingService service, PriceResolutionService resolver, IHostEnvironment environment) : ControllerBase
 {
     [HttpGet] public Task<List<PriceDto>> List([FromQuery] long? productoId, [FromQuery] string? tipo, [FromQuery] long? clienteId, [FromQuery] long? canalId, [FromQuery] bool? active, [FromQuery] bool vigente, [FromQuery] string? search, CancellationToken ct) => service.List(productoId, tipo, clienteId, canalId, active, vigente, search, ct);
     [HttpGet("opciones")] public Task<PriceLookups> Lookups(CancellationToken ct) => service.Lookups(ct);
+    [HttpPost("resolver")] public async Task<PriceResolutionResponse> Resolve(PriceResolutionRequest request, CancellationToken ct) => (await resolver.Resolve(request, false, ct)).Resultado;
+    [HttpPost("resolver/diagnostico")] public async Task<ActionResult<PriceResolutionDiagnostic>> Diagnose(PriceResolutionRequest request, CancellationToken ct) => environment.IsDevelopment() ? Ok(await resolver.Resolve(request, true, ct)) : NotFound();
     [HttpGet("{id:long}")] public async Task<ActionResult<PriceDto>> Get(long id, CancellationToken ct) => await service.Get(id, ct) is { } x ? Ok(x) : NotFound();
     [HttpPost] public Task<ActionResult<PriceSaveResult>> Create(PriceRequest request, CancellationToken ct) => Save(null, request, ct);
     [HttpPut("{id:long}")] public Task<ActionResult<PriceSaveResult>> Update(long id, PriceRequest request, CancellationToken ct) => Save(id, request, ct);

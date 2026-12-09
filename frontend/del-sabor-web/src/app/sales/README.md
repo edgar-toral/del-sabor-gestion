@@ -9,7 +9,9 @@ Estructura inicial del módulo para Angular 21. Las futuras páginas y component
 
 La ruta `/ventas` muestra una página inicial y `/ventas/canales` permite administrar canales. Las áreas distintas de canales y precios aún no tienen rutas ni llamadas a la API. Los contratos particulares de un área pueden permanecer junto a su página cuando no sean compartidos.
 
-La ruta `/ventas/precios` administra reglas configuradas y advierte de posibles solapamientos sin bloquear el guardado. Los precios finales y la selección automática de reglas están fuera de este bloque.
+La ruta `/ventas/precios` administra reglas y permite probar una sugerencia sin modificar datos. Advierte de posibles solapamientos sin bloquear el guardado; el precio final de una transacción permanece fuera de este bloque.
+
+Las reglas de tipo Cliente, Canal, Volumen y Especial permiten combinar cliente, canal y cantidades. Las condiciones informadas deben cumplirse simultáneamente; el precio Base no admite cliente ni canal específico.
 
 `SalesChannel` representa la respuesta de la API de canales.
 

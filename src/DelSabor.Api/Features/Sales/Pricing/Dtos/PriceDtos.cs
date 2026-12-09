@@ -5,8 +5,8 @@ namespace DelSabor.Api.Features.Sales.Pricing.Dtos;
 public sealed class PriceRequest : IValidatableObject
 {
     [Range(1, long.MaxValue)] public long ProductoId { get; init; }
-    public long? ClienteId { get; init; }
-    public long? CanalVentaId { get; init; }
+    [Range(1, long.MaxValue)] public long? ClienteId { get; init; }
+    [Range(1, long.MaxValue)] public long? CanalVentaId { get; init; }
     [Required] public string TipoPrecio { get; init; } = "";
     public decimal? CantidadMinima { get; init; }
     public decimal? CantidadMaxima { get; init; }
@@ -20,9 +20,8 @@ public sealed class PriceRequest : IValidatableObject
         if (TipoPrecio is not ("Base" or "Cliente" or "Canal" or "Volumen" or "Especial")) yield return new("Tipo de precio inválido.", [nameof(TipoPrecio)]);
         if (TipoPrecio == "Cliente" && (!ClienteId.HasValue || ClienteId <= 0)) yield return new("Selecciona un cliente.", [nameof(ClienteId)]);
         if (TipoPrecio == "Canal" && (!CanalVentaId.HasValue || CanalVentaId <= 0)) yield return new("Selecciona un canal.", [nameof(CanalVentaId)]);
-        if (TipoPrecio != "Cliente" && ClienteId.HasValue || TipoPrecio != "Canal" && CanalVentaId.HasValue) yield return new("El cliente o canal no corresponde al tipo seleccionado.");
+        if (TipoPrecio == "Base" && (ClienteId.HasValue || CanalVentaId.HasValue)) yield return new("Un precio base no debe limitarse a cliente o canal.");
         if (TipoPrecio == "Volumen" && !CantidadMinima.HasValue) yield return new("La cantidad mínima es obligatoria.", [nameof(CantidadMinima)]);
-        if (TipoPrecio != "Volumen" && (CantidadMinima.HasValue || CantidadMaxima.HasValue)) yield return new("Las cantidades solo aplican a volumen.");
         if (CantidadMinima is <= 0 || CantidadMaxima is <= 0 || CantidadMaxima.HasValue && (!CantidadMinima.HasValue || CantidadMaxima < CantidadMinima)) yield return new("El rango de cantidades no es válido.");
         if (CantidadMinima > 99999999999999.9999m || CantidadMaxima > 99999999999999.9999m || CantidadMinima.HasValue && decimal.Round(CantidadMinima.Value, 4) != CantidadMinima || CantidadMaxima.HasValue && decimal.Round(CantidadMaxima.Value, 4) != CantidadMaxima) yield return new("Las cantidades admiten hasta 14 enteros y cuatro decimales.");
         if (Precio.HasValue && decimal.Round(Precio.Value, 2) != Precio) yield return new("El precio admite hasta dos decimales.", [nameof(Precio)]);

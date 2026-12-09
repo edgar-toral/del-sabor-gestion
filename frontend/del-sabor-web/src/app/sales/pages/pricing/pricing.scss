@@ -1,2 +1,3 @@
 @use '../channels/sales-channels.scss';
 .filters { align-items: end; } .filters label { min-width: 160px; } .filters button { margin-top: .5rem; } .table-wrap table { min-width: 1150px; } .form-panel label { display: grid; gap: .35rem; } .warning { color: #78581d; background: #fff8e7; } .badge { white-space: nowrap; }
+.test-price { margin-bottom: 1.5rem; } .test-price .filters { margin-bottom: .5rem; } .test-price small { font-weight: 400; }

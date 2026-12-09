@@ -16,6 +16,7 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<DelSaborDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddScoped<SalesChannelService>();
 builder.Services.AddScoped<PricingService>();
+builder.Services.AddScoped<PriceResolutionService>();
 builder.Services.AddScoped<ProductCatalogService>();
 builder.Services.AddProblemDetails();
 
