@@ -4,6 +4,7 @@ using DelSabor.Api.Features.Sales.Pricing.Services;
 using DelSabor.Infrastructure.Persistence;
 using DelSabor.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DelSabor.UnitTests;
 
@@ -57,5 +58,25 @@ public sealed class PricingServiceTests
         Assert.Single(await service.List(null, null, null, null, null, true, null, default));
         await service.SetActive(current.Result.Precio.PrecioProductoId, false, default);
         Assert.Equal("Inactivo", (await service.Get(current.Result.Precio.PrecioProductoId, default))!.Estado);
+    }
+    [Fact] public async Task CombinedConditionsCanBeSavedEditedAndResolved()
+    {
+        await using var db = CreateDb(); await Seed(db);
+        db.CanalVenta.Add(new CanalVenta { CanalVentaId = 3, Nombre = "Rappi", Activo = true }); await db.SaveChangesAsync();
+        var service = new PricingService(db); var day = new DateOnly(2026, 6, 15);
+        PriceRequest Combined(decimal price) => new() { ProductoId = 1, TipoPrecio = "Cliente", ClienteId = 1, CanalVentaId = 3, CantidadMinima = 100, CantidadMaxima = 200, Precio = price, FechaInicio = new DateOnly(2026, 1, 1), Prioridad = 20 };
+        Assert.True(Valid(Combined(24))); var created = await service.Save(null, Combined(24), default); Assert.NotNull(created.Result);
+        var updated = await service.Save(created.Result.Precio.PrecioProductoId, Combined(25), default);
+        Assert.Equal(1, updated.Result!.Precio.ClienteId); Assert.Equal(3, updated.Result.Precio.CanalVentaId); Assert.Equal(100m, updated.Result.Precio.CantidadMinima); Assert.Equal(200m, updated.Result.Precio.CantidadMaxima);
+        var resolver = new PriceResolutionService(db, NullLogger<PriceResolutionService>.Instance);
+        var matching = await resolver.Resolve(new PriceResolutionRequest { ProductoId = 1, ClienteId = 1, CanalVentaId = 3, Cantidad = 100, Fecha = day }, false, default);
+        var notMatching = await resolver.Resolve(new PriceResolutionRequest { ProductoId = 1, ClienteId = 1, CanalVentaId = 3, Cantidad = 99, Fecha = day }, false, default);
+        Assert.Equal(25m, matching.Resultado.Precio); Assert.False(notMatching.Resultado.PrecioEncontrado);
+    }
+    [Fact] public void CombinedConditionsKeepBaseAndQuantityValidation()
+    {
+        Assert.False(Valid(new PriceRequest { ProductoId = 1, TipoPrecio = "Base", ClienteId = 1, Precio = 10, FechaInicio = new DateOnly(2026, 1, 1), Prioridad = 1 }));
+        Assert.False(Valid(new PriceRequest { ProductoId = 1, TipoPrecio = "Cliente", ClienteId = 1, CantidadMaxima = 50, Precio = 10, FechaInicio = new DateOnly(2026, 1, 1), Prioridad = 1 }));
+        Assert.True(Valid(new PriceRequest { ProductoId = 1, TipoPrecio = "Canal", ClienteId = 1, CanalVentaId = 3, CantidadMinima = 100, Precio = 10, FechaInicio = new DateOnly(2026, 1, 1), Prioridad = 1 }));
     }
 }
