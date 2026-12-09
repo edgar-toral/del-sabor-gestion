@@ -1,0 +1,2 @@
+@use '../sales/pages/channels/sales-channels.scss';
+.filters { align-items: end; } .filters button { margin-top: .5rem; } select { box-sizing: border-box; width: 100%; font: inherit; padding: .7rem; border: 1px solid #dfcbd1; border-radius: 9px; background: white; color: inherit; } .checkbox { display: flex; align-items: center; gap: .5rem; } .checkbox input { width: auto; } a { color: #713a51; }
