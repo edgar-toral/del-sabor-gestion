@@ -1,6 +1,11 @@
 <div class="shell">
   <aside>
     <a class="brand" routerLink="/ventas"><span>DS</span> Del Sabor</a>
+    <nav aria-label="Productos">
+      <p class="section-label">Productos</p>
+      <a routerLink="/productos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Productos</a>
+      <a routerLink="/productos/categorias" routerLinkActive="active">Categorías</a>
+    </nav>
     <nav aria-label="Ventas">
       <p class="section-label">Ventas</p>
       <a routerLink="/ventas" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Inicio de ventas</a>
