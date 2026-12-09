@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using DelSabor.Api.Features.Sales.Channels.Services;
+using DelSabor.Api.Features.Sales.Pricing.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("DelSaborDataba
 builder.Services.AddControllers();
 builder.Services.AddDbContext<DelSaborDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddScoped<SalesChannelService>();
+builder.Services.AddScoped<PricingService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

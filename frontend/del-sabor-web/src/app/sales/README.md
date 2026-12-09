@@ -7,7 +7,9 @@ Estructura inicial del módulo para Angular 21. Las futuras páginas y component
 - `services/`: servicios de acceso a la API y lógica compartida del módulo.
 - `models/`: contratos y modelos compartidos del módulo.
 
-La ruta `/ventas` muestra una página inicial y `/ventas/canales` permite administrar canales. Las demás áreas aún no tienen rutas ni llamadas a la API. Los contratos particulares de un área pueden permanecer junto a su página cuando no sean compartidos.
+La ruta `/ventas` muestra una página inicial y `/ventas/canales` permite administrar canales. Las áreas distintas de canales y precios aún no tienen rutas ni llamadas a la API. Los contratos particulares de un área pueden permanecer junto a su página cuando no sean compartidos.
+
+La ruta `/ventas/precios` administra reglas configuradas y advierte de posibles solapamientos sin bloquear el guardado. Los precios finales y la selección automática de reglas están fuera de este bloque.
 
 `SalesChannel` representa la respuesta de la API de canales.
 

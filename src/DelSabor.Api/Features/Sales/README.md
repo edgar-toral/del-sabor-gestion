@@ -12,7 +12,9 @@ Las funcionalidades de ventas se organizan por área, siguiendo el patrón de `F
 
 Cada área dispone de `Dtos` para solicitudes, respuestas y otros contratos de datos, y de `Services` para su lógica. Las interfaces se agregarán solo cuando exista una necesidad concreta.
 
-Las funcionalidades comparten `DelSaborDbContext` y las entidades generadas en `DelSabor.Infrastructure/Persistence`. La base de datos sigue siendo la fuente del esquema; no se crea un contexto independiente para este módulo. Canales está implementado; las demás carpetas son puntos de partida.
+Las funcionalidades comparten `DelSaborDbContext` y las entidades generadas en `DelSabor.Infrastructure/Persistence`. La base de datos sigue siendo la fuente del esquema; no se crea un contexto independiente para este módulo. Canales y precios están implementados; las demás carpetas son puntos de partida.
+
+Precios administra `venta.PrecioProducto` mediante `GET/POST /api/ventas/precios`, `GET/PUT /api/ventas/precios/{id}`, `PATCH /api/ventas/precios/{id}/estado` y `GET /api/ventas/precios/opciones`. El listado acepta `productoId`, `tipo`, `clienteId`, `canalId`, `active`, `vigente` y `search`. Las fechas se interpretan por día calendario inclusivo en la zona de Ciudad de México; prioridad menor significa mayor prioridad, pero no selecciona precios automáticamente. Al guardar se devuelve `posibleSolapamiento` como advertencia, no como bloqueo. En esta fase cada tipo usa exclusivamente sus campos específicos: cliente, canal o cantidades de volumen; Especial requiere motivo. Los selectores permiten conservar una referencia inactiva existente al editar, pero no asignar otra inactiva.
 
 ## Convención de rutas
 
@@ -28,7 +30,7 @@ Los controladores existentes usan `api`, un área funcional y nombres de recurso
 | Ventas | `/api/ventas/ventas` |
 | Pagos de clientes | `/api/ventas/pagos` |
 
-El primer segmento `ventas` identifica el módulo; el segundo identifica el recurso. Los recursos individuales agregarán `/{id}` y, cuando sea pertinente, sus recursos subordinados a continuación. Salvo canales, estas rutas son una convención prevista. Los controladores anteriores están excluidos de la compilación hasta que se adapten al esquema actual.
+El primer segmento `ventas` identifica el módulo; el segundo identifica el recurso. Los recursos individuales agregarán `/{id}` y, cuando sea pertinente, sus recursos subordinados a continuación. Salvo canales y precios, estas rutas son una convención prevista. Los controladores anteriores están excluidos de la compilación hasta que se adapten al esquema actual.
 
 Canales ofrece `GET` y `POST` en `/api/ventas/canales`, `GET` y `PUT` en `/{id}`, y `PATCH /{id}/estado` con `{ "activo": true }` o `{ "activo": false }`. El nombre es obligatorio y único; la comisión opcional admite de 0 a 100 con cuatro decimales. La desactivación conserva el registro y sus relaciones.
 
