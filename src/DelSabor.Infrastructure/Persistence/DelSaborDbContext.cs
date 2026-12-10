@@ -40,6 +40,8 @@ public partial class DelSaborDbContext : DbContext
 
     public virtual DbSet<PromocionCategoriaProducto> PromocionCategoriaProducto { get; set; }
 
+    public virtual DbSet<PromocionDiaSemana> PromocionDiaSemana { get; set; }
+
     public virtual DbSet<PromocionProducto> PromocionProducto { get; set; }
 
     public virtual DbSet<Usuario> Usuario { get; set; }
@@ -425,6 +427,22 @@ public partial class DelSaborDbContext : DbContext
                 .HasForeignKey(d => d.PromocionId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_PromocionCategoria_Promocion");
+        });
+
+        modelBuilder.Entity<PromocionDiaSemana>(entity =>
+        {
+            entity.ToTable("PromocionDiaSemana", "venta");
+
+            entity.HasIndex(e => e.PromocionId, "IX_PromocionDiaSemana_Promocion");
+
+            entity.HasIndex(e => new { e.PromocionId, e.DiaSemana }, "UQ_PromocionDiaSemana_Promocion_Dia").IsUnique();
+
+            entity.Property(e => e.FechaCreacion).HasDefaultValueSql("(sysutcdatetime())", "DF_PromocionDiaSemana_FechaCreacion");
+
+            entity.HasOne(d => d.Promocion).WithMany(p => p.PromocionDiaSemana)
+                .HasForeignKey(d => d.PromocionId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_PromocionDiaSemana_Promocion");
         });
 
         modelBuilder.Entity<PromocionProducto>(entity =>

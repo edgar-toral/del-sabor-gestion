@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using DelSabor.Api.Features.Sales.Channels.Services;
 using DelSabor.Api.Features.Sales.Pricing.Services;
 using DelSabor.Api.Features.ProductCatalog;
+using DelSabor.Api.Features.Sales.Promotions.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddScoped<SalesChannelService>();
 builder.Services.AddScoped<PricingService>();
 builder.Services.AddScoped<PriceResolutionService>();
 builder.Services.AddScoped<ProductCatalogService>();
+builder.Services.AddScoped<PromotionService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

@@ -1,0 +1,5 @@
+export type PromotionType = 'Porcentaje' | 'MontoFijo' | 'PrecioFijo' | 'NxM';
+export interface PromotionOption { id: number; nombre: string; activo: boolean; }
+export interface PromotionOptions { productos: PromotionOption[]; categorias: PromotionOption[]; canales: PromotionOption[]; }
+export interface PromotionRequest { nombre: string; descripcion: string | null; tipoPromocion: PromotionType; porcentajeDescuento: number | null; montoDescuento: number | null; precioFijo: number | null; cantidadLleva: number | null; cantidadPaga: number | null; reglaBeneficio: string | null; agrupacionNxM: string | null; fechaInicio: string; fechaFin: string; prioridad: number; productoIds: number[]; categoriaIds: number[]; canalIds: number[]; diasSemana: number[]; }
+export interface Promotion extends Omit<PromotionRequest, 'productoIds' | 'categoriaIds' | 'canalIds'> { promocionId: number; activa: boolean; estado: string; fechaCreacion: string; fechaModificacion: string | null; productos: PromotionOption[]; categorias: PromotionOption[]; canales: PromotionOption[]; }
