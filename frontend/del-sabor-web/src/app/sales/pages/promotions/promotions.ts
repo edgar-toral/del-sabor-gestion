@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize, forkJoin } from 'rxjs';
-import { Promotion, PromotionOption, PromotionOptions, PromotionRequest, PromotionType } from '../../models/promotion';
+import { EvaluationItem, EvaluationResult, Promotion, PromotionOption, PromotionOptions, PromotionRequest, PromotionType } from '../../models/promotion';
 import { PromotionService } from '../../services/promotion.service';
 
 @Component({ selector: 'app-promotions', imports: [FormsModule], templateUrl: './promotions.html', styleUrl: './promotions.scss' })
@@ -14,6 +14,14 @@ export class PromotionsComponent implements OnInit {
   filters = { search: '', tipo: '', estado: '', canalId: '', categoriaId: '' };
   loading = false; saving = false; optionsReady = false; error = ''; formError = ''; feedback = ''; showForm = false; editing: Promotion | null = null; confirmItem: Promotion | null = null; productSearch = '';
   form: PromotionRequest = this.empty();
+  showEvaluation = false; evaluating = false; evaluationError = ''; evaluationResult: EvaluationResult | null = null;
+  evaluation: { canalVentaId: number | null; fecha: string; items: EvaluationItem[] } = { canalVentaId: null, fecha: '', items: [{ productoId: null, cantidad: 1, precioUnitario: 0 }] };
+  evaluate() {
+    const items = this.evaluation.items;
+    if (!items.length || items.some(x => !x.productoId || !Number.isInteger(x.cantidad) || x.cantidad < 1 || x.cantidad > 10000 || x.precioUnitario === null || !Number.isFinite(x.precioUnitario) || x.precioUnitario < 0 || x.precioUnitario > 1000000000 || Math.abs(x.precioUnitario * 100 - Math.round(x.precioUnitario * 100)) > 1e-7) || items.reduce((sum, x) => sum + x.cantidad, 0) > 10000) { this.evaluationError = 'Selecciona productos activos, cantidades enteras positivas y precios válidos con hasta dos decimales (máximo 10 000 unidades).'; return; }
+    this.evaluationError = ''; this.evaluationResult = null; this.evaluating = true;
+    this.api.evaluate({ ...this.evaluation, fecha: this.evaluation.fecha || null }).pipe(finalize(() => { this.evaluating = false; this.cd.markForCheck(); })).subscribe({ next: result => this.evaluationResult = result, error: (e: HttpErrorResponse) => { const errors = e.error?.errors; this.evaluationError = errors ? (Object.values(errors).flat() as string[]).join(' ') : 'No fue posible evaluar la promoción. Inténtalo nuevamente.'; } });
+  }
   private today(): string { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
   private empty(): PromotionRequest { const today = this.today(); return { nombre: '', descripcion: null, tipoPromocion: 'Porcentaje', porcentajeDescuento: null, montoDescuento: null, precioFijo: null, cantidadLleva: null, cantidadPaga: null, reglaBeneficio: null, agrupacionNxM: null, fechaInicio: today, fechaFin: today, prioridad: 100, productoIds: [], categoriaIds: [], canalIds: [], diasSemana: this.days.map(day => day.id) }; }
   ngOnInit() { this.load(); }

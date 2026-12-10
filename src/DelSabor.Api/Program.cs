@@ -20,6 +20,7 @@ builder.Services.AddScoped<PricingService>();
 builder.Services.AddScoped<PriceResolutionService>();
 builder.Services.AddScoped<ProductCatalogService>();
 builder.Services.AddScoped<PromotionService>();
+builder.Services.AddScoped<PromotionEvaluationService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
