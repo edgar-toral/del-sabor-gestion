@@ -7,6 +7,7 @@ using DelSabor.Api.Features.Sales.Pricing.Services;
 using DelSabor.Api.Features.ProductCatalog;
 using DelSabor.Api.Features.Sales.Promotions.Services;
 using DelSabor.Api.Features.Sales.Cart.Services;
+using DelSabor.Api.Features.Sales.Quotes.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,7 @@ builder.Services.AddScoped<ProductCatalogService>();
 builder.Services.AddScoped<PromotionService>();
 builder.Services.AddScoped<PromotionEvaluationService>();
 builder.Services.AddScoped<CommercialCartService>();
+builder.Services.AddScoped<QuoteQueryService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
