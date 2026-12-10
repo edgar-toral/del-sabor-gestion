@@ -1,0 +1,9 @@
+# Carrito comercial
+
+El componente `CommercialCartComponent` mantiene un borrador en memoria, acepta opcionalmente `initialCart` y emite `cartChange` con el cálculo vigente (o `null` mientras se recalcula). Se puede abrir en `/ventas/carrito`; no guarda documentos ni modifica tablas.
+
+`GET /api/ventas/carrito/opciones` proporciona productos, clientes y canales activos. `POST /api/ventas/carrito/calcular` recibe `clienteId`, `canalVentaId`, `fecha` y `items`; cada línea contiene `productoId`, `cantidad`, `esPrecioManual`, `precioUnitario`, `motivoPrecio`, `descuentoManual`, `motivoDescuento`, `personalizacion` y `notas`. La fecha vacía usa el día comercial de Ciudad de México. El backend resuelve el precio sugerido incluso para líneas con precio manual, conserva el precio y motivo manuales, evalúa las promociones de todas las líneas juntas y resta después el descuento manual.
+
+La respuesta distingue `esValido` de `totalesCompletos`. Las líneas sin precio, producto o cantidad válida impiden evaluar promociones y hacen los totales incompletos: no debe interpretarse el subtotal parcial como una cotización final. Los descuentos manuales que exceden el importe disponible se rechazan con un error y no se aplican; un precio o descuento manual requiere su motivo. El canal debe existir y estar activo; el cliente, si se indica, también. Los importes admiten dos decimales, y se respetan los límites actuales del motor de promociones: 500 líneas y 10 000 unidades. No se redondean ni convierten a cero los precios ausentes.
+
+En frontend, los cambios invalidan inmediatamente el resultado anterior; una espera breve agrupa ediciones y cancela cálculos anteriores para evitar respuestas obsoletas. Los datos y cálculos se pierden al salir de la página; la persistencia corresponde a futuros documentos comerciales.
