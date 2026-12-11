@@ -7,7 +7,7 @@ import { ProductCatalogComponent } from './product-catalog/product-catalog';
 import { CommercialCartComponent } from './sales/components/commercial-cart/commercial-cart';
 import { QuotesComponent } from './sales/pages/quotes/quotes';
 import { QuoteDetailComponent } from './sales/pages/quotes/quote-detail';
-import { QuotePlaceholderComponent } from './sales/pages/quotes/quote-placeholder';
+import { QuoteEditorComponent } from './sales/pages/quotes/quote-editor';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'ventas' },
@@ -17,8 +17,8 @@ export const routes: Routes = [
   { path: 'ventas/promociones', component: PromotionsComponent },
   { path: 'ventas/carrito', component: CommercialCartComponent },
   { path: 'ventas/cotizaciones', component: QuotesComponent },
-  { path: 'ventas/cotizaciones/nueva', component: QuotePlaceholderComponent },
-  { path: 'ventas/cotizaciones/:id/editar', component: QuotePlaceholderComponent, data: { edit: true } },
+  { path: 'ventas/cotizaciones/nueva', component: QuoteEditorComponent },
+  { path: 'ventas/cotizaciones/:id/editar', component: QuoteEditorComponent },
   { path: 'ventas/cotizaciones/:id', component: QuoteDetailComponent },
   { path: 'productos', component: ProductCatalogComponent, data: { kind: 'products' } },
   { path: 'productos/categorias', component: ProductCatalogComponent, data: { kind: 'categories' } }

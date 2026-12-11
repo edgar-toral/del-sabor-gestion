@@ -25,6 +25,7 @@ builder.Services.AddScoped<PromotionService>();
 builder.Services.AddScoped<PromotionEvaluationService>();
 builder.Services.AddScoped<CommercialCartService>();
 builder.Services.AddScoped<QuoteQueryService>();
+builder.Services.AddScoped<QuoteSaveService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

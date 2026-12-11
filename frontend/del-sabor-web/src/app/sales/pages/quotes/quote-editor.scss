@@ -1,0 +1,2 @@
+@use '../channels/sales-channels.scss';
+.editor { max-width: 1450px; margin: auto; padding: clamp(1.5rem, 4vw, 3.5rem); color: #3c3035; } .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; background: white; border: 1px solid #efdfe2; padding: 1.25rem; border-radius: 16px; } .fields label { display: grid; gap: .4rem; } .wide { grid-column: 1 / -1; } .actions { justify-content: flex-end; } .actions button { background: #8b526d; color: white; } a { color: #70435b; }

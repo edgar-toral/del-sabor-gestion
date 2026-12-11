@@ -40,7 +40,8 @@ public sealed class QuoteQueryService(DelSaborDbContext db)
         var item = await db.Cotizacion.AsNoTracking().Where(x => x.CotizacionId == id).Select(Projection(today)).SingleOrDefaultAsync(ct);
         if (item is null) return null;
         var observations = await db.Cotizacion.AsNoTracking().Where(x => x.CotizacionId == id).Select(x => x.Observaciones).SingleAsync(ct);
-        return new(item, observations);
+        var lines = await db.CotizacionDetalle.AsNoTracking().Where(x => x.CotizacionId == id).OrderBy(x => x.Orden).ThenBy(x => x.CotizacionDetalleId).Select(x => new QuoteDetailLine(x.CotizacionDetalleId, x.ProductoId, x.PrecioProductoId, x.PromocionId, x.Promocion != null ? x.Promocion.Nombre : null, x.Descripcion, x.Cantidad, x.PrecioReferencia, x.PrecioUnitario, x.ImporteBruto, x.DescuentoManual, x.DescuentoPromocion, x.TotalLinea, x.MotivoAjustePrecio, x.Personalizacion, x.Observaciones, x.Orden)).ToListAsync(ct);
+        return new(item, observations, lines);
     }
     private static Expression<Func<Cotizacion, QuoteListItem>> Projection(DateTime today) => x => new QuoteListItem(x.CotizacionId, x.Folio, x.ClienteId, x.Cliente != null ? x.Cliente.Nombre : null, x.CanalVentaId, x.CanalVenta != null ? x.CanalVenta.Nombre : null, x.FechaCotizacion, x.VigenciaHasta, x.FechaEvento, x.TipoEvento, x.Estado, x.Subtotal, x.DescuentoPromocion, x.DescuentoManual, x.OtrosCargos, x.Total, x.VigenciaHasta != null && x.VigenciaHasta.Value.Date < today);
 }
