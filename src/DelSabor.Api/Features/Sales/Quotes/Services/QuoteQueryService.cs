@@ -43,7 +43,8 @@ public sealed class QuoteQueryService(DelSaborDbContext db, QuoteStatusService? 
         if (item is null) return null;
         var observations = await db.Cotizacion.AsNoTracking().Where(x => x.CotizacionId == id).Select(x => x.Observaciones).SingleAsync(ct);
         var lines = await db.CotizacionDetalle.AsNoTracking().Where(x => x.CotizacionId == id).OrderBy(x => x.Orden).ThenBy(x => x.CotizacionDetalleId).Select(x => new QuoteDetailLine(x.CotizacionDetalleId, x.ProductoId, x.PrecioProductoId, x.PromocionId, x.Promocion != null ? x.Promocion.Nombre : null, x.Descripcion, x.Cantidad, x.PrecioReferencia, x.PrecioUnitario, x.ImporteBruto, x.DescuentoManual, x.DescuentoPromocion, x.TotalLinea, x.MotivoAjustePrecio, x.Personalizacion, x.Observaciones, x.Orden)).ToListAsync(ct);
-        return new(item, observations, lines);
+        var order = await db.Pedido.AsNoTracking().Where(x => x.CotizacionId == id).OrderBy(x => x.PedidoId).Select(x => new DelSabor.Api.Features.Sales.Orders.Dtos.OrderSummary(x.PedidoId, x.Folio, x.Estado, x.Total)).FirstOrDefaultAsync(ct);
+        return new(item, observations, lines, order);
     }
     private static Expression<Func<Cotizacion, QuoteListItem>> Projection(DateTime today) => x => new QuoteListItem(x.CotizacionId, x.Folio, x.ClienteId, x.Cliente != null ? x.Cliente.Nombre : null, x.CanalVentaId, x.CanalVenta != null ? x.CanalVenta.Nombre : null, x.FechaCotizacion, x.VigenciaHasta, x.FechaEvento, x.TipoEvento, x.Estado, x.Subtotal, x.DescuentoPromocion, x.DescuentoManual, x.OtrosCargos, x.Total, x.VigenciaHasta != null && x.VigenciaHasta.Value.Date < today);
 }

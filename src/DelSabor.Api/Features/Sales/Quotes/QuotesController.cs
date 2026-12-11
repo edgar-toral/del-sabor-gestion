@@ -1,16 +1,25 @@
 using DelSabor.Api.Features.Sales.Quotes.Dtos;
 using DelSabor.Api.Features.Sales.Quotes.Services;
 using Microsoft.AspNetCore.Mvc;
+using DelSabor.Api.Features.Sales.Orders.Dtos;
+using DelSabor.Api.Features.Sales.Orders.Services;
 
 namespace DelSabor.Api.Features.Sales.Quotes;
 
 [ApiController, Route("api/ventas/cotizaciones")]
-public sealed class QuotesController(QuoteQueryService service, QuoteSaveService writer, QuoteStatusService statuses) : ControllerBase
+public sealed class QuotesController(QuoteQueryService service, QuoteSaveService writer, QuoteStatusService statuses, OrderFromQuoteService orders) : ControllerBase
 {
     [HttpGet] public Task<QuotePage> List([FromQuery] QuoteFilters filters, CancellationToken ct) => service.List(filters, ct);
     [HttpGet("opciones")] public Task<QuoteOptions> Options(CancellationToken ct) => service.Options(ct);
     [HttpGet("{id:long}")] public async Task<ActionResult<QuoteDetail>> Get(long id, CancellationToken ct) => await service.Get(id, ct) is { } quote ? Ok(quote) : NotFound();
     [HttpPost] public Task<ActionResult<QuoteSaved>> Create(QuoteSaveRequest request, CancellationToken ct) => Save(null, request, ct);
+    [HttpPost("{id:long}/crear-pedido")] public async Task<ActionResult<OrderSummary>> CreateOrder(long id, CreateOrderRequest request, CancellationToken ct)
+    {
+        var (created, existing, error, notFound) = await orders.Create(id, request, ct);
+        if (notFound) return NotFound();
+        if (error is not null) { var problem = new ProblemDetails { Status = 409, Title = error }; if (existing is not null) problem.Extensions["pedido"] = existing; return Conflict(problem); }
+        return CreatedAtAction("Get", "Orders", new { id = created!.PedidoId }, created);
+    }
     [HttpPut("{id:long}")] public Task<ActionResult<QuoteSaved>> Update(long id, QuoteSaveRequest request, CancellationToken ct) => Save(id, request, ct);
     [HttpPatch("{id:long}/estado")] public async Task<ActionResult<QuoteStatusResult>> Status(long id, QuoteStatusRequest request, CancellationToken ct)
     {
