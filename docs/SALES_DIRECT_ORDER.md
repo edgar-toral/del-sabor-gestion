@@ -1,0 +1,7 @@
+# Pedido directo
+
+`POST /api/ventas/pedidos` recibe `carrito`, `fechaEntrega` y `observaciones`, junto con el encabezado `Idempotency-Key` que contiene un GUID no vacío. La fecha de entrega es obligatoria. El backend reutiliza el carrito para validar y calcular precios y promociones, crea el encabezado y sus detalles en una sola operación transaccional y guarda los importes y descripciones como snapshot. El origen y los identificadores de detalle de cotización son nulos; el estado inicial es `Pendiente`.
+
+La clave se guarda en `Pedido.IdempotencyKey` y está protegida por su índice único. Un reintento devuelve el pedido existente; también se reconocen los folios `PED-{guid}` de pedidos directos anteriores. El folio nuevo se reserva mediante `venta.usp_ObtenerSiguienteFolio` dentro de la transacción y sigue el formato `PED-AAAA-NNNN`. Una clave identifica una solicitud y no debe reutilizarse para otro pedido. Ante una respuesta incierta el formulario conserva sus datos y clave en memoria para reintentar, y bloquea nuevas ediciones mientras se desconoce el resultado. Si se abandona o recarga la página, esa clave en memoria se pierde.
+
+Cada línea admite un único identificador de promoción en el modelo; si el carrito asigna varias promociones a una línea, se rechaza con un mensaje para evitar pérdida de trazabilidad. Como en cotizaciones, el motivo del descuento manual se valida pero no existe una columna separada para persistirlo. La aplicación aún no dispone de identidad autenticada para establecer `UsuarioId`.

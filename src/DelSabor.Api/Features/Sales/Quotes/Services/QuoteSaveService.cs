@@ -4,10 +4,11 @@ using DelSabor.Infrastructure.Persistence;
 using DelSabor.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
+using DelSabor.Api.Features.Sales.Folios;
 
 namespace DelSabor.Api.Features.Sales.Quotes.Services;
 
-public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService carts, QuoteStatusService? statuses = null)
+public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService carts, IFolioService folios, QuoteStatusService? statuses = null)
 {
     public static bool CanEdit(string state) => state == "Borrador";
     public async Task<(bool Deleted, bool NotFound, string? Error)> Delete(long id, CancellationToken ct)
@@ -62,6 +63,11 @@ public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService
         if (!calc.EsValido) return (null, string.Join(" ", calc.Errores.Concat(calc.Items.SelectMany(x => x.Errores))), false, false);
         if (calc.Items.Any(x => x.Promociones.Count > 1)) return (null, "Una línea tiene varias promociones y la base de datos admite una por línea. Divide el producto en líneas separadas y vuelve a calcular.", false, false);
         quote ??= new Cotizacion { Estado = "Borrador", FechaCreacion = DateTime.UtcNow };
+        if (!id.HasValue)
+        {
+            quote.Folio = await folios.GenerateAsync("COT", ct);
+            if (string.IsNullOrWhiteSpace(quote.Folio)) throw new InvalidOperationException("No se recibió un folio de cotización válido.");
+        }
         if (!id.HasValue) db.Cotizacion.Add(quote);
         else { db.CotizacionDetalle.RemoveRange(quote.CotizacionDetalle); quote.FechaModificacion = DateTime.UtcNow; }
         quote.ClienteId = calc.ClienteId; quote.CanalVentaId = calc.CanalVentaId; quote.FechaCotizacion = calc.Fecha.ToDateTime(TimeOnly.MinValue);
@@ -71,13 +77,6 @@ public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService
         foreach (var (line, index) in calc.Items.Select((value, index) => (value, index)))
             db.CotizacionDetalle.Add(new CotizacionDetalle { Cotizacion = quote, ProductoId = line.ProductoId, PrecioProductoId = line.PrecioReglaId, PromocionId = line.Promociones.SingleOrDefault()?.PromocionId, Descripcion = line.Producto, Cantidad = line.Cantidad, PrecioReferencia = line.PrecioSugerido, PrecioUnitario = line.PrecioUnitario!.Value, ImporteBruto = line.ImporteBruto!.Value, DescuentoManual = line.DescuentoManual, DescuentoPromocion = line.DescuentoPromocion, TotalLinea = line.ImporteNeto!.Value, MotivoAjustePrecio = line.EsPrecioManual ? Clean(line.MotivoPrecio) : null, Personalizacion = Clean(line.Personalizacion), Observaciones = Clean(line.Notas), Orden = index + 1 });
         await db.SaveChangesAsync(ct);
-        if (!id.HasValue)
-        {
-            // La identidad es única incluso con operaciones concurrentes; el sufijo evita colisiones con folios históricos.
-            var suffix = Guid.NewGuid().ToString("N")[..8];
-            quote.Folio = $"COT-{quote.CotizacionId:D6}-{suffix}";
-            await db.SaveChangesAsync(ct);
-        }
         if (transaction is not null) await transaction.CommitAsync(ct);
         return (new(quote.CotizacionId, quote.Folio, quote.Estado, quote.Total), null, false, false);
     }

@@ -22,6 +22,8 @@ public partial class DelSaborDbContext : DbContext
 
     public virtual DbSet<CotizacionDetalle> CotizacionDetalle { get; set; }
 
+    public virtual DbSet<FolioContador> FolioContador { get; set; }
+
     public virtual DbSet<MedioPago> MedioPago { get; set; }
 
     public virtual DbSet<PagoCliente> PagoCliente { get; set; }
@@ -177,6 +179,18 @@ public partial class DelSaborDbContext : DbContext
                 .HasConstraintName("FK_CotizacionDetalle_Promocion");
         });
 
+        modelBuilder.Entity<FolioContador>(entity =>
+        {
+            entity.HasKey(e => new { e.TipoDocumento, e.Anio });
+
+            entity.ToTable("FolioContador", "venta");
+
+            entity.Property(e => e.TipoDocumento)
+                .HasMaxLength(3)
+                .IsUnicode(false)
+                .IsFixedLength();
+        });
+
         modelBuilder.Entity<MedioPago>(entity =>
         {
             entity.ToTable("MedioPago", "pago");
@@ -249,6 +263,10 @@ public partial class DelSaborDbContext : DbContext
             entity.HasIndex(e => e.Folio, "UX_Pedido_Folio")
                 .IsUnique()
                 .HasFilter("([Folio] IS NOT NULL)");
+
+            entity.HasIndex(e => e.IdempotencyKey, "UX_Pedido_IdempotencyKey")
+                .IsUnique()
+                .HasFilter("([IdempotencyKey] IS NOT NULL)");
 
             entity.Property(e => e.DescuentoManual).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.DescuentoPromocion).HasColumnType("decimal(18, 2)");

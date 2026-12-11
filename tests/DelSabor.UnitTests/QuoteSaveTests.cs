@@ -15,7 +15,7 @@ public sealed class QuoteSaveTests
 {
     private static readonly DateOnly Day = new(2026, 1, 5);
     private static DelSaborDbContext Db() => new(new DbContextOptionsBuilder<DelSaborDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-    private static QuoteSaveService Service(DelSaborDbContext db) => new(db, new CommercialCartService(db, new PriceResolutionService(db, NullLogger<PriceResolutionService>.Instance), new PromotionEvaluationService(db, NullLogger<PromotionEvaluationService>.Instance)));
+    private static QuoteSaveService Service(DelSaborDbContext db) => new(db, new CommercialCartService(db, new PriceResolutionService(db, NullLogger<PriceResolutionService>.Instance), new PromotionEvaluationService(db, NullLogger<PromotionEvaluationService>.Instance)), new TestFolioService());
     private static CartItemRequest Item(long id = 1, int quantity = 1, bool manual = false, decimal? price = null, string? reason = null) => new() { ProductoId = id, Cantidad = quantity, EsPrecioManual = manual, PrecioUnitario = price, MotivoPrecio = reason, Personalizacion = "Sin nuez", Notas = "Nota" };
     private static QuoteSaveRequest Request(long channel = 1, params CartItemRequest[] items) => new() { Carrito = new() { CanalVentaId = channel, Fecha = Day, Items = items.ToList<CartItemRequest?>() }, VigenciaHasta = PricingService.Today().AddYears(1), TipoEvento = "Boda" };
     private static async Task Seed(DelSaborDbContext db)

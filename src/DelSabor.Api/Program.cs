@@ -9,6 +9,7 @@ using DelSabor.Api.Features.Sales.Promotions.Services;
 using DelSabor.Api.Features.Sales.Cart.Services;
 using DelSabor.Api.Features.Sales.Quotes.Services;
 using DelSabor.Api.Features.Sales.Orders.Services;
+using DelSabor.Api.Features.Sales.Folios;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,10 @@ builder.Services.AddScoped<QuoteQueryService>();
 builder.Services.AddScoped<QuoteStatusService>();
 builder.Services.AddScoped<QuoteSaveService>();
 builder.Services.AddScoped<OrderFromQuoteService>();
+builder.Services.AddScoped<OrderQueryService>();
+builder.Services.AddScoped<DirectOrderService>();
+builder.Services.AddScoped<OrderStatusService>();
+builder.Services.AddScoped<IFolioService, FolioService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

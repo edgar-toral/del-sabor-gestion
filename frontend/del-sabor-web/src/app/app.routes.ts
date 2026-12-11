@@ -8,7 +8,8 @@ import { CommercialCartComponent } from './sales/components/commercial-cart/comm
 import { QuotesComponent } from './sales/pages/quotes/quotes';
 import { QuoteDetailComponent } from './sales/pages/quotes/quote-detail';
 import { QuoteEditorComponent } from './sales/pages/quotes/quote-editor';
-import { OrderDetailComponent } from './sales/pages/orders/order-detail';
+import { OrdersComponent } from './sales/pages/orders/orders';
+import { OrderCreateComponent } from './sales/pages/orders/order-create';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'ventas' },
@@ -21,7 +22,9 @@ export const routes: Routes = [
   { path: 'ventas/cotizaciones/nueva', component: QuoteEditorComponent },
   { path: 'ventas/cotizaciones/:id/editar', component: QuoteEditorComponent },
   { path: 'ventas/cotizaciones/:id', component: QuoteDetailComponent },
-  { path: 'ventas/pedidos/:id', component: OrderDetailComponent },
+  { path: 'ventas/pedidos', component: OrdersComponent },
+  { path: 'ventas/pedidos/nuevo', component: OrderCreateComponent },
+  { path: 'ventas/pedidos/:id', loadComponent: () => import('./sales/pages/orders/order-detail').then(m => m.OrderDetailComponent) },
   { path: 'productos', component: ProductCatalogComponent, data: { kind: 'products' } },
   { path: 'productos/categorias', component: ProductCatalogComponent, data: { kind: 'categories' } }
 ];

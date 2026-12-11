@@ -39,6 +39,8 @@ public partial class Pedido
 
     public DateTime? FechaModificacion { get; set; }
 
+    public Guid? IdempotencyKey { get; set; }
+
     public virtual CanalVenta CanalVenta { get; set; } = null!;
 
     public virtual Cliente? Cliente { get; set; }
