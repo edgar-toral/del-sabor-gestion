@@ -1,0 +1,7 @@
+# Estados de cotizaciones
+
+`PATCH /api/ventas/cotizaciones/{id}/estado` recibe `{ "estado": "Enviada", "motivo": null }`. Permite `Borrador → Enviada/Cancelada` y `Enviada → Aceptada/Rechazada/Cancelada`. Los demás estados son terminales; solo un borrador vigente admite edición o eliminación. Una transición inválida devuelve 409 con ProblemDetails. El motivo de rechazo es opcional y se agrega a `Observaciones`, conservando el texto anterior; si supera el límite de la columna, se rechaza.
+
+Al consultar el listado se actualizan las cotizaciones abiertas vencidas antes de filtrar y paginar; al consultar el detalle se actualiza esa cotización. También se comprueba la expiración antes de cambiar de estado, editar o eliminar. Una vigencia nula no vence; el último día es inclusivo en la fecha comercial de Ciudad de México. Solo `Borrador` y `Enviada` se convierten en `Expirada`. No hay proceso programado: una cotización vence cuando se consulta o se intenta operar con ella.
+
+Antes de marcar `Enviada` se comprueba que existan canal y líneas y que los importes, descuentos, precios y vigencia sean consistentes con los datos guardados. No se consulta el motor de precios ni se recalculan promociones. En SQL Server las transiciones bloquean el encabezado durante la lectura y escritura, para validar el estado actual frente a operaciones concurrentes. El registro de cambios usa el identificador y los estados, sin observaciones ni datos de clientes. Marcar como enviada no transmite mensajes.

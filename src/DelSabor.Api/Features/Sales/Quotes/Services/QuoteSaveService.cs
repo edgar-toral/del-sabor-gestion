@@ -7,7 +7,7 @@ using Microsoft.Data.SqlClient;
 
 namespace DelSabor.Api.Features.Sales.Quotes.Services;
 
-public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService carts)
+public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService carts, QuoteStatusService? statuses = null)
 {
     public static bool CanEdit(string state) => state == "Borrador";
     public async Task<(bool Deleted, bool NotFound, string? Error)> Delete(long id, CancellationToken ct)
@@ -18,6 +18,12 @@ public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService
             : db.Cotizacion.AsQueryable();
         var quote = await query.Include(x => x.CotizacionDetalle).SingleOrDefaultAsync(x => x.CotizacionId == id, ct);
         if (quote is null) return (false, true, null);
+        if ((statuses ?? new QuoteStatusService(db, Microsoft.Extensions.Logging.Abstractions.NullLogger<QuoteStatusService>.Instance)).Expire(quote, DelSabor.Api.Features.Sales.Pricing.Services.PricingService.Today()))
+        {
+            await db.SaveChangesAsync(ct); if (transaction is not null) await transaction.CommitAsync(ct);
+            return (false, false, "La vigencia terminó y la cotización ha expirado; solo se pueden eliminar borradores.");
+        }
+        if (!CanEdit(quote.Estado)) return (false, false, "Solo se pueden eliminar cotizaciones en borrador.");
         var detailIds = quote.CotizacionDetalle.Select(x => x.CotizacionDetalleId).ToArray();
         if (await db.Pedido.AnyAsync(x => x.CotizacionId == id, ct) || await db.Venta.AnyAsync(x => x.CotizacionId == id, ct)
             || await db.PedidoDetalle.AnyAsync(x => x.CotizacionDetalleId.HasValue && detailIds.Contains(x.CotizacionDetalleId.Value), ct)
@@ -45,6 +51,11 @@ public sealed class QuoteSaveService(DelSaborDbContext db, CommercialCartService
             quote = await query.Include(x => x.CotizacionDetalle).SingleOrDefaultAsync(x => x.CotizacionId == id, ct);
         }
         if (id.HasValue && quote is null) return (null, null, true, false);
+        if (quote is not null && (statuses ?? new QuoteStatusService(db, Microsoft.Extensions.Logging.Abstractions.NullLogger<QuoteStatusService>.Instance)).Expire(quote, DelSabor.Api.Features.Sales.Pricing.Services.PricingService.Today()))
+        {
+            await db.SaveChangesAsync(ct); if (transaction is not null) await transaction.CommitAsync(ct);
+            return (null, "La vigencia terminó y la cotización ha expirado.", false, true);
+        }
         if (quote is not null && !CanEdit(quote.Estado)) return (null, "Solo se pueden editar cotizaciones en borrador.", false, true);
         if (request.Carrito?.Fecha is null || request.VigenciaHasta < request.Carrito.Fecha) return (null, "Revisa la fecha de cotización y la vigencia.", false, false);
         var calc = await carts.Calculate(request.Carrito, ct);

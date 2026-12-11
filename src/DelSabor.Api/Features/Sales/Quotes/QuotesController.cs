@@ -5,13 +5,20 @@ using Microsoft.AspNetCore.Mvc;
 namespace DelSabor.Api.Features.Sales.Quotes;
 
 [ApiController, Route("api/ventas/cotizaciones")]
-public sealed class QuotesController(QuoteQueryService service, QuoteSaveService writer) : ControllerBase
+public sealed class QuotesController(QuoteQueryService service, QuoteSaveService writer, QuoteStatusService statuses) : ControllerBase
 {
     [HttpGet] public Task<QuotePage> List([FromQuery] QuoteFilters filters, CancellationToken ct) => service.List(filters, ct);
     [HttpGet("opciones")] public Task<QuoteOptions> Options(CancellationToken ct) => service.Options(ct);
     [HttpGet("{id:long}")] public async Task<ActionResult<QuoteDetail>> Get(long id, CancellationToken ct) => await service.Get(id, ct) is { } quote ? Ok(quote) : NotFound();
     [HttpPost] public Task<ActionResult<QuoteSaved>> Create(QuoteSaveRequest request, CancellationToken ct) => Save(null, request, ct);
     [HttpPut("{id:long}")] public Task<ActionResult<QuoteSaved>> Update(long id, QuoteSaveRequest request, CancellationToken ct) => Save(id, request, ct);
+    [HttpPatch("{id:long}/estado")] public async Task<ActionResult<QuoteStatusResult>> Status(long id, QuoteStatusRequest request, CancellationToken ct)
+    {
+        var (previous, current, error, notFound) = await statuses.Transition(id, request.Estado, request.Motivo, ct);
+        if (notFound) return NotFound();
+        if (error is not null) return Conflict(new ProblemDetails { Status = 409, Title = error });
+        return Ok(new QuoteStatusResult(id, previous!, current!));
+    }
     [HttpDelete("{id:long}")] public async Task<IActionResult> Delete(long id, CancellationToken ct)
     {
         var (deleted, notFound, error) = await writer.Delete(id, ct);

@@ -1,15 +1,23 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 import { QuoteDetail } from '../../models/quote';
 import { QuoteService } from '../../services/quote.service';
 
-@Component({ selector: 'app-quote-detail', imports: [RouterLink], templateUrl: './quote-detail.html', styleUrl: './quotes.scss' })
+@Component({ selector: 'app-quote-detail', imports: [RouterLink, FormsModule], templateUrl: './quote-detail.html', styleUrl: './quotes.scss' })
 export class QuoteDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute); private readonly api = inject(QuoteService); private readonly cd = inject(ChangeDetectorRef);
   detail: QuoteDetail | null = null; loading = true; error = ''; id = '';
+  action: 'Enviada' | 'Aceptada' | 'Rechazada' | 'Cancelada' | null = null; reason = ''; changing = false; actionError = ''; feedback = '';
   ngOnInit() { this.id = this.route.snapshot.paramMap.get('id') ?? ''; this.load(); }
   load() { this.loading = true; this.error = ''; this.api.get(this.id).subscribe({ next: result => { this.detail = result; this.loading = false; this.cd.markForCheck(); }, error: (e: HttpErrorResponse) => { this.error = e.status === 404 ? 'No se encontró la cotización.' : 'No fue posible cargar la cotización.'; this.loading = false; this.cd.markForCheck(); } }); }
   date(value: string | null) { if (!value) return '—'; const [y, m, d] = value.slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
   money(value: number) { return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(value); }
+  requestAction(action: 'Enviada' | 'Aceptada' | 'Rechazada' | 'Cancelada') { this.action = action; this.reason = ''; this.actionError = ''; this.feedback = ''; }
+  confirmAction() {
+    if (!this.action || this.changing) return;
+    this.changing = true; this.actionError = '';
+    this.api.changeStatus(this.id, this.action, this.action === 'Rechazada' ? this.reason.trim() || null : null).subscribe({ next: r => { this.changing = false; this.action = null; this.feedback = `Cotización marcada como ${r.estadoActual.toLocaleLowerCase('es')}.`; this.load(); }, error: (e: HttpErrorResponse) => { this.changing = false; this.actionError = e.status === 404 ? 'No se encontró la cotización o la API no está actualizada. Actualiza la página y comprueba que el backend esté reiniciado.' : e.error?.detail || e.error?.title || 'No fue posible cambiar el estado de la cotización. Revisa la conexión con la API.'; this.cd.markForCheck(); } });
+  }
 }

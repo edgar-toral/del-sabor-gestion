@@ -39,7 +39,7 @@ public sealed class QuoteQueryTests
     [Fact] public async Task FiltersStatusChannelAndCustomer()
     {
         await using var db = Db(); await Seed(db); var s = new QuoteQueryService(db);
-        Assert.Equal(2, (await s.List(new() { Estado = "Enviada" }, default)).TotalItems);
+        Assert.Equal(1, (await s.List(new() { Estado = "Enviada" }, default)).TotalItems);
         Assert.Equal(2, (await s.List(new() { CanalId = 2 }, default)).Items.Single().CotizacionId);
         Assert.Equal(2, (await s.List(new() { ClienteId = 2 }, default)).Items.Single().CotizacionId);
         var options = await s.Options(default); Assert.Contains(options.Clientes, x => x.Id == 2 && !x.Activo); Assert.Contains(options.Canales, x => x.Id == 2 && !x.Activo);
@@ -54,8 +54,8 @@ public sealed class QuoteQueryTests
     {
         await using var db = Db(); await Seed(db); var s = new QuoteQueryService(db);
         Assert.Equal(3, (await s.List(new() { Vigencia = "Vigente" }, default)).TotalItems);
-        var expired = (await s.List(new() { Vigencia = "Vencida" }, default)).Items.Single(); Assert.True(expired.Vencida); Assert.Equal("Enviada", expired.Estado);
-        Assert.Equal("Enviada", (await db.Cotizacion.FindAsync(1L))!.Estado);
+        var expired = (await s.List(new() { Vigencia = "Vencida" }, default)).Items.Single(); Assert.True(expired.Vencida); Assert.Equal("Expirada", expired.Estado);
+        Assert.Equal("Expirada", (await db.Cotizacion.FindAsync(1L))!.Estado);
     }
     [Fact] public async Task DetailReturnsHistoricalValuesAndNotFound()
     {

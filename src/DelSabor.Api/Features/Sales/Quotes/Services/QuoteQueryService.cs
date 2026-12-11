@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 
 namespace DelSabor.Api.Features.Sales.Quotes.Services;
 
-public sealed class QuoteQueryService(DelSaborDbContext db)
+public sealed class QuoteQueryService(DelSaborDbContext db, QuoteStatusService? status = null)
 {
     public async Task<QuoteOptions> Options(CancellationToken ct) => new(
         await db.Cliente.AsNoTracking().OrderBy(x => x.Nombre).Select(x => new QuoteOption(x.ClienteId, x.Nombre, x.Activo)).ToListAsync(ct),
@@ -15,6 +15,7 @@ public sealed class QuoteQueryService(DelSaborDbContext db)
 
     public async Task<QuotePage> List(QuoteFilters f, CancellationToken ct)
     {
+        await (status ?? new QuoteStatusService(db, Microsoft.Extensions.Logging.Abstractions.NullLogger<QuoteStatusService>.Instance)).ExpireOpen(null, ct);
         var today = PricingService.Today().ToDateTime(TimeOnly.MinValue);
         var query = db.Cotizacion.AsNoTracking().AsQueryable();
         var term = f.Search?.Trim();
@@ -36,6 +37,7 @@ public sealed class QuoteQueryService(DelSaborDbContext db)
     }
     public async Task<QuoteDetail?> Get(long id, CancellationToken ct)
     {
+        await (status ?? new QuoteStatusService(db, Microsoft.Extensions.Logging.Abstractions.NullLogger<QuoteStatusService>.Instance)).ExpireOpen(id, ct);
         var today = PricingService.Today().ToDateTime(TimeOnly.MinValue);
         var item = await db.Cotizacion.AsNoTracking().Where(x => x.CotizacionId == id).Select(Projection(today)).SingleOrDefaultAsync(ct);
         if (item is null) return null;

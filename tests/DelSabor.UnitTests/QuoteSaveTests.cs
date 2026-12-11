@@ -17,7 +17,7 @@ public sealed class QuoteSaveTests
     private static DelSaborDbContext Db() => new(new DbContextOptionsBuilder<DelSaborDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
     private static QuoteSaveService Service(DelSaborDbContext db) => new(db, new CommercialCartService(db, new PriceResolutionService(db, NullLogger<PriceResolutionService>.Instance), new PromotionEvaluationService(db, NullLogger<PromotionEvaluationService>.Instance)));
     private static CartItemRequest Item(long id = 1, int quantity = 1, bool manual = false, decimal? price = null, string? reason = null) => new() { ProductoId = id, Cantidad = quantity, EsPrecioManual = manual, PrecioUnitario = price, MotivoPrecio = reason, Personalizacion = "Sin nuez", Notas = "Nota" };
-    private static QuoteSaveRequest Request(long channel = 1, params CartItemRequest[] items) => new() { Carrito = new() { CanalVentaId = channel, Fecha = Day, Items = items.ToList<CartItemRequest?>() }, VigenciaHasta = Day.AddDays(10), TipoEvento = "Boda" };
+    private static QuoteSaveRequest Request(long channel = 1, params CartItemRequest[] items) => new() { Carrito = new() { CanalVentaId = channel, Fecha = Day, Items = items.ToList<CartItemRequest?>() }, VigenciaHasta = PricingService.Today().AddYears(1), TipoEvento = "Boda" };
     private static async Task Seed(DelSaborDbContext db)
     {
         db.CanalVenta.AddRange(new CanalVenta { CanalVentaId = 1, Nombre = "Tienda", Activo = true }, new CanalVenta { CanalVentaId = 2, Nombre = "Rappi", Activo = true });
@@ -100,5 +100,15 @@ public sealed class QuoteSaveTests
         var detail = await db.CotizacionDetalle.SingleAsync(); db.VentaDetalle.Add(new VentaDetalle { VentaDetalleId = 1, VentaId = 1, CotizacionDetalleId = detail.CotizacionDetalleId, ProductoId = 1 }); await db.SaveChangesAsync();
         var result = await service.Delete(saved!.CotizacionId, default);
         Assert.False(result.Deleted); Assert.Single(db.Cotizacion); Assert.Single(db.CotizacionDetalle);
+    }
+    [Fact] public async Task SentDraftCannotBeEditedOrDeleted()
+    {
+        await using var db = Db(); await Seed(db); var service = Service(db);
+        var (saved, _, _, _) = await service.Save(null, Request(1, Item()), default);
+        var status = new QuoteStatusService(db, NullLogger<QuoteStatusService>.Instance);
+        Assert.Null((await status.Transition(saved!.CotizacionId, "Enviada", null, default)).Error);
+        Assert.True((await service.Save(saved.CotizacionId, Request(1, Item(quantity: 2)), default)).Conflict);
+        Assert.False((await service.Delete(saved.CotizacionId, default)).Deleted);
+        Assert.Equal(50, (await db.Cotizacion.FindAsync(saved.CotizacionId))!.Total);
     }
 }

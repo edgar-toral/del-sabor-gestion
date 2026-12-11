@@ -43,6 +43,8 @@ public sealed class QuoteSaveRequest : IValidatableObject
     }
 }
 public sealed record QuoteSaved(long CotizacionId, string? Folio, string Estado, decimal Total);
+public sealed class QuoteStatusRequest { [Required, StringLength(30)] public string Estado { get; init; } = ""; [StringLength(1000)] public string? Motivo { get; init; } }
+public sealed record QuoteStatusResult(long CotizacionId, string EstadoAnterior, string EstadoActual);
 public sealed record QuotePage(List<QuoteListItem> Items, int Page, int PageSize, int TotalItems);
 public sealed record QuoteOption(long Id, string Nombre, bool Activo);
 public sealed record QuoteOptions(List<QuoteOption> Clientes, List<QuoteOption> Canales);
