@@ -11,6 +11,7 @@ using DelSabor.Api.Features.Sales.Quotes.Services;
 using DelSabor.Api.Features.Sales.Orders.Services;
 using DelSabor.Api.Features.Sales.Folios;
 using DelSabor.Api.Features.Sales.Sales.Services;
+using DelSabor.Api.Features.Sales.Dashboard;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +42,8 @@ builder.Services.AddScoped<DirectSaleService>();
 builder.Services.AddScoped<SalePaymentService>();
 builder.Services.AddScoped<SaleStatusService>();
 builder.Services.AddScoped<QuoteToSaleService>();
+builder.Services.AddScoped<PlatformChannelService>();
+builder.Services.AddScoped<SalesDashboardService>();
 builder.Services.AddScoped<IFolioService, FolioService>();
 builder.Services.AddProblemDetails();
 

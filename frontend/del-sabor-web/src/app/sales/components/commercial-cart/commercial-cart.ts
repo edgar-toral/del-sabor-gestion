@@ -11,6 +11,7 @@ export class CommercialCartComponent implements OnInit, OnDestroy {
   @Input() initialResult: CartResult | null = null;
   @Input() embedded = false;
   @Input() additionalCharges = 0;
+  @Input() allowedChannelIds: number[] | null = null;
   @Output() readonly cartChange = new EventEmitter<CartResult | null>();
   private readonly api = inject(CommercialCartService); private readonly cd = inject(ChangeDetectorRef);
   private readonly changes = new Subject<CartRequest>(); private subscriptions = new Subscription();
@@ -29,6 +30,7 @@ export class CommercialCartComponent implements OnInit, OnDestroy {
   ngOnDestroy() { this.subscriptions.unsubscribe(); this.changes.complete(); }
   changed() { this.historical = false; this.result = null; this.cartChange.emit(null); this.error = ''; this.calculating = true; this.changes.next({ ...this.cart, fecha: this.cart.fecha || null, items: this.cart.items.map(item => ({ ...item, cantidad: item.cantidad ?? 0, descuentoManual: item.descuentoManual ?? -1 })) }); }
   categories() { return [...new Map(this.options.productos.map(p => [p.categoriaId, { id: p.categoriaId, nombre: p.categoria }])).values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); }
+  availableChannels() { return this.allowedChannelIds === null ? this.options.canales : this.options.canales.filter(c => this.allowedChannelIds!.includes(c.id)); }
   filteredProducts() { const term = this.search.trim().toLocaleLowerCase('es'); return this.options.productos.filter(p => (!this.selectedCategory || p.categoriaId === this.selectedCategory) && p.nombre.toLocaleLowerCase('es').includes(term)); }
   filterChanged() { this.selectedProduct = null; }
   add() { if (!this.selectedProduct) return; this.cart.items.push({ productoId: this.selectedProduct, cantidad: 1, esPrecioManual: false, precioUnitario: null, motivoPrecio: '', descuentoManual: 0, motivoDescuento: '', personalizacion: '', notas: '' }); this.selectedProduct = null; this.changed(); }

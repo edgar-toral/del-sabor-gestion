@@ -1,4 +1,4 @@
-<section class="page" aria-labelledby="sales-list-title"><header><div><p class="eyebrow">Ventas</p><h1 id="sales-list-title">Ventas registradas</h1><p>Consulta la trazabilidad y el estado financiero de tus ventas.</p></div><a class="primary button" routerLink="/ventas/ventas/nueva">Nueva venta</a></header>
+<section class="page" aria-labelledby="sales-list-title"><header><div><p class="eyebrow">Ventas</p><h1 id="sales-list-title">Ventas registradas</h1><p>Consulta la trazabilidad y el estado financiero de tus ventas.</p></div><div class="actions"><a class="button" routerLink="/ventas/ventas/plataforma/nueva">Venta de plataforma</a><a class="primary button" routerLink="/ventas/ventas/nueva">Nueva venta</a></div></header>
 <form class="filters" (ngSubmit)="apply()">
 <label>Buscar<input name="search" maxlength="200" [(ngModel)]="filters.search" placeholder="Folio, cliente, pedido o cotización"></label>
 <label>Estado<select name="estado" [(ngModel)]="filters.estado"><option value="">Todos</option><option>Registrada</option><option>Completada</option><option>Cancelada</option></select></label>

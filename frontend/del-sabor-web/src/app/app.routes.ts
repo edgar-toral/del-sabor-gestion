@@ -14,6 +14,7 @@ import { OrderCreateComponent } from './sales/pages/orders/order-create';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'ventas' },
   { path: 'ventas', component: SalesHomeComponent },
+  { path: 'ventas/dashboard', loadComponent: () => import('./sales/pages/dashboard/dashboard').then(m => m.SalesDashboardComponent) },
   { path: 'ventas/canales', component: SalesChannelsComponent },
   { path: 'ventas/precios', component: PricingComponent },
   { path: 'ventas/promociones', component: PromotionsComponent },
@@ -27,6 +28,7 @@ export const routes: Routes = [
   { path: 'ventas/pedidos/:id', loadComponent: () => import('./sales/pages/orders/order-detail').then(m => m.OrderDetailComponent) },
   { path: 'ventas/ventas', loadComponent: () => import('./sales/pages/sales/sales-list').then(m => m.SalesListComponent) },
   { path: 'ventas/ventas/nueva', loadComponent: () => import('./sales/pages/sales/sale-create').then(m => m.SaleCreateComponent) },
+  { path: 'ventas/ventas/plataforma/nueva', loadComponent: () => import('./sales/pages/sales/sale-create').then(m => m.SaleCreateComponent), data: { platform: true } },
   { path: 'ventas/ventas/:id', loadComponent: () => import('./sales/pages/sales/sale-detail').then(m => m.SaleDetailComponent) },
   { path: 'productos', component: ProductCatalogComponent, data: { kind: 'products' } },
   { path: 'productos/categorias', component: ProductCatalogComponent, data: { kind: 'categories' } }
