@@ -48,15 +48,14 @@ builder.Services.AddScoped<IFolioService, FolioService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+var logUnhandled = LoggerMessage.Define(LogLevel.Error, new EventId(1, "UnhandledException"), "Error inesperado al procesar la solicitud");
 
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
     var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-    var (status, title) = error switch
-    {
-        _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
-    };
-    await Results.Problem(statusCode: status, title: title, detail: error?.Message).ExecuteAsync(context);
+    if (error is not null)
+        logUnhandled(context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("UnhandledException"), error);
+    await Results.Problem(statusCode: StatusCodes.Status500InternalServerError, title: "Ocurrió un error inesperado.").ExecuteAsync(context);
 }));
 
 app.UseHttpsRedirection();
