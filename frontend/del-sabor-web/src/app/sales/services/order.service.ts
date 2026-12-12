@@ -15,4 +15,5 @@ export class OrderService {
   options() { return this.http.get<OrderOptions>('/api/ventas/pedidos/opciones'); }
   createDirect(request: DirectOrderRequest, key: string) { return this.http.post<OrderSummary>('/api/ventas/pedidos', request, { headers: { 'Idempotency-Key': key } }); }
   changeStatus(id: string, estado: string) { return this.http.patch<{ pedidoId: number; estadoAnterior: string; estadoActual: string }>(`/api/ventas/pedidos/${encodeURIComponent(id)}/estado`, { estado }); }
+  createSale(id: string) { return this.http.post<{ ventaId: number; folio: string | null }>(`/api/ventas/pedidos/${encodeURIComponent(id)}/crear-venta`, {}); }
 }

@@ -13,6 +13,7 @@ export class QuoteDetailComponent implements OnInit {
   detail: QuoteDetail | null = null; loading = true; error = ''; id = '';
   action: 'Enviada' | 'Aceptada' | 'Rechazada' | 'Cancelada' | null = null; reason = ''; changing = false; actionError = ''; feedback = '';
   creatingOrder = false; confirmOrder = false; deliveryDate = ''; orderError = ''; existingOrder: OrderSummary | null = null;
+  confirmSale = false; creatingSale = false; saleError = ''; existingSale: { ventaId: number; folio: string | null } | null = null; saleOrder: OrderSummary | null = null;
   ngOnInit() { this.id = this.route.snapshot.paramMap.get('id') ?? ''; this.load(); }
   load() { this.loading = true; this.error = ''; this.api.get(this.id).subscribe({ next: result => { this.detail = result; this.loading = false; this.cd.markForCheck(); }, error: (e: HttpErrorResponse) => { this.error = e.status === 404 ? 'No se encontró la cotización.' : 'No fue posible cargar la cotización.'; this.loading = false; this.cd.markForCheck(); } }); }
   date(value: string | null) { if (!value) return '—'; const [y, m, d] = value.slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
@@ -26,5 +27,9 @@ export class QuoteDetailComponent implements OnInit {
   createOrder() {
     if (this.creatingOrder) return; this.creatingOrder = true; this.orderError = ''; this.existingOrder = null;
     this.orders.createFromQuote(this.id, this.deliveryDate || null).subscribe({ next: result => { this.creatingOrder = false; this.confirmOrder = false; void this.router.navigate(['/ventas/pedidos', result.pedidoId]); }, error: (e: HttpErrorResponse) => { this.creatingOrder = false; this.existingOrder = e.error?.pedido ?? null; this.orderError = this.existingOrder ? `Esta cotización ya generó el pedido ${this.existingOrder.folio || '#' + this.existingOrder.pedidoId}.` : e.error?.detail || e.error?.title || 'No fue posible crear el pedido.'; this.cd.markForCheck(); } });
+  }
+  createSale() {
+    if (this.creatingSale) return; this.creatingSale = true; this.saleError = ''; this.existingSale = null; this.saleOrder = null;
+    this.api.createSale(this.id).subscribe({ next: result => { this.creatingSale = false; this.confirmSale = false; void this.router.navigate(['/ventas/ventas', result.ventaId]); }, error: (e: HttpErrorResponse) => { this.creatingSale = false; this.existingSale = e.error?.venta ?? null; this.saleOrder = e.error?.pedido ?? null; this.saleError = e.error?.detail || e.error?.title || 'No fue posible crear la venta. Actualiza la cotización para comprobar si ya fue generada.'; this.cd.markForCheck(); } });
   }
 }

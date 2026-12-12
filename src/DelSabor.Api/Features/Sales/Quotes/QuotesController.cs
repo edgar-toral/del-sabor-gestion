@@ -3,11 +3,13 @@ using DelSabor.Api.Features.Sales.Quotes.Services;
 using Microsoft.AspNetCore.Mvc;
 using DelSabor.Api.Features.Sales.Orders.Dtos;
 using DelSabor.Api.Features.Sales.Orders.Services;
+using DelSabor.Api.Features.Sales.Sales.Services;
+using DelSabor.Api.Features.Sales.Sales.Dtos;
 
 namespace DelSabor.Api.Features.Sales.Quotes;
 
 [ApiController, Route("api/ventas/cotizaciones")]
-public sealed class QuotesController(QuoteQueryService service, QuoteSaveService writer, QuoteStatusService statuses, OrderFromQuoteService orders) : ControllerBase
+public sealed class QuotesController(QuoteQueryService service, QuoteSaveService writer, QuoteStatusService statuses, OrderFromQuoteService orders, QuoteToSaleService sales) : ControllerBase
 {
     [HttpGet] public Task<QuotePage> List([FromQuery] QuoteFilters filters, CancellationToken ct) => service.List(filters, ct);
     [HttpGet("opciones")] public Task<QuoteOptions> Options(CancellationToken ct) => service.Options(ct);
@@ -19,6 +21,13 @@ public sealed class QuotesController(QuoteQueryService service, QuoteSaveService
         if (notFound) return NotFound();
         if (error is not null) { var problem = new ProblemDetails { Status = 409, Title = error }; if (existing is not null) problem.Extensions["pedido"] = existing; return Conflict(problem); }
         return CreatedAtAction("Get", "Orders", new { id = created!.PedidoId }, created);
+    }
+    [HttpPost("{id:long}/crear-venta")] public async Task<ActionResult<SaleCreated>> CreateSale(long id, CancellationToken ct)
+    {
+        var (created, existing, order, error, notFound) = await sales.Create(id, ct);
+        if (notFound) return NotFound();
+        if (error is not null) { var problem = new ProblemDetails { Status = 409, Title = error }; if (existing is not null) problem.Extensions["venta"] = existing; if (order is not null) problem.Extensions["pedido"] = order; return Conflict(problem); }
+        return CreatedAtAction("Get", "Sales", new { id = created!.VentaId }, created);
     }
     [HttpPut("{id:long}")] public Task<ActionResult<QuoteSaved>> Update(long id, QuoteSaveRequest request, CancellationToken ct) => Save(id, request, ct);
     [HttpPatch("{id:long}/estado")] public async Task<ActionResult<QuoteStatusResult>> Status(long id, QuoteStatusRequest request, CancellationToken ct)

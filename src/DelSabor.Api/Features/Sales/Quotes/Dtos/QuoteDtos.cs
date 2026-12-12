@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using DelSabor.Api.Features.Sales.Cart.Dtos;
 using DelSabor.Api.Features.Sales.Orders.Dtos;
+using DelSabor.Api.Features.Sales.Sales.Dtos;
 
 namespace DelSabor.Api.Features.Sales.Quotes.Dtos;
 
@@ -27,7 +28,10 @@ public sealed class QuoteFilters : IValidatableObject
     }
 }
 public sealed record QuoteListItem(long CotizacionId, string? Folio, long? ClienteId, string? Cliente, long? CanalVentaId, string? Canal, DateTime FechaCotizacion, DateTime? VigenciaHasta, DateTime? FechaEvento, string? TipoEvento, string Estado, decimal Subtotal, decimal DescuentoPromocion, decimal DescuentoManual, decimal OtrosCargos, decimal Total, bool Vencida);
-public sealed record QuoteDetail(QuoteListItem Cotizacion, string? Observaciones, List<QuoteDetailLine> Items, OrderSummary? Pedido);
+public sealed record QuoteDetail(QuoteListItem Cotizacion, string? Observaciones, List<QuoteDetailLine> Items, OrderSummary? Pedido)
+{
+    public SaleReference? Venta { get; init; }
+}
 public sealed record QuoteDetailLine(long CotizacionDetalleId, long ProductoId, long? PrecioProductoId, long? PromocionId, string? Promocion, string? Descripcion, decimal Cantidad, decimal? PrecioReferencia, decimal PrecioUnitario, decimal ImporteBruto, decimal DescuentoManual, decimal DescuentoPromocion, decimal TotalLinea, string? MotivoAjustePrecio, string? Personalizacion, string? Observaciones, int Orden);
 public sealed class QuoteSaveRequest : IValidatableObject
 {

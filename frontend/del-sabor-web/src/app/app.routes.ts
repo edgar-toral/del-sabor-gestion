@@ -25,6 +25,9 @@ export const routes: Routes = [
   { path: 'ventas/pedidos', component: OrdersComponent },
   { path: 'ventas/pedidos/nuevo', component: OrderCreateComponent },
   { path: 'ventas/pedidos/:id', loadComponent: () => import('./sales/pages/orders/order-detail').then(m => m.OrderDetailComponent) },
+  { path: 'ventas/ventas', loadComponent: () => import('./sales/pages/sales/sales-list').then(m => m.SalesListComponent) },
+  { path: 'ventas/ventas/nueva', loadComponent: () => import('./sales/pages/sales/sale-create').then(m => m.SaleCreateComponent) },
+  { path: 'ventas/ventas/:id', loadComponent: () => import('./sales/pages/sales/sale-detail').then(m => m.SaleDetailComponent) },
   { path: 'productos', component: ProductCatalogComponent, data: { kind: 'products' } },
   { path: 'productos/categorias', component: ProductCatalogComponent, data: { kind: 'categories' } }
 ];

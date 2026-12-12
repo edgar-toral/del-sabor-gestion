@@ -14,4 +14,5 @@ export class QuoteService {
   save(request: QuoteSaveRequest, id?: string) { return id ? this.http.put<QuoteSaved>(`${this.url}/${encodeURIComponent(id)}`, request) : this.http.post<QuoteSaved>(this.url, request); }
   delete(id: number) { return this.http.delete<void>(`${this.url}/${id}`); }
   changeStatus(id: string, estado: string, motivo: string | null) { return this.http.patch<{ cotizacionId: number; estadoAnterior: string; estadoActual: string }>(`${this.url}/${encodeURIComponent(id)}/estado`, { estado, motivo }); }
+  createSale(id: string) { return this.http.post<{ ventaId: number; folio: string | null }>(`${this.url}/${encodeURIComponent(id)}/crear-venta`, {}); }
 }
